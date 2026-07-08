@@ -1,11 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PageShell } from "../components/page-shell";
 import { PrimaryButton } from "../components/primary-button";
 import { SecondaryButton } from "../components/secondary-button";
 import { SoftCard } from "../components/soft-card";
+import { getLocalHabits, saveLocalHabit } from "../lib/local-habits";
+import type { LocalHabit } from "../lib/local-habits";
 
 type OnboardingStep = 1 | 2 | 3 | 4;
 
@@ -30,10 +32,44 @@ const suggestion = {
   reminderTime: "晚上 9:30",
 };
 
+function createLocalHabitId() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+
+  return `onboarding-${Date.now()}`;
+}
+
 export default function OnboardingPage() {
+  const router = useRouter();
   const [step, setStep] = useState<OnboardingStep>(1);
   const [selectedArea, setSelectedArea] = useState("學習");
   const [goal, setGoal] = useState("我想學好日文");
+
+  function handleStartTinyStep() {
+    const currentHabits = getLocalHabits();
+    const hasSameHabit = currentHabits.some(
+      (habit) => habit.title === suggestion.title,
+    );
+
+    if (!hasSameHabit) {
+      const localHabit: LocalHabit = {
+        id: createLocalHabitId(),
+        title: suggestion.title,
+        category: "learning",
+        categoryLabel: "學習",
+        identityStatement: suggestion.identityStatement,
+        minimumAction: suggestion.minimumAction,
+        idealAction: suggestion.idealAction,
+        reminderTime: "21:30",
+        createdAt: new Date().toISOString(),
+      };
+
+      saveLocalHabit(localHabit);
+    }
+
+    router.push("/");
+  }
 
   return (
     <PageShell contentClassName="gap-6">
@@ -178,12 +214,12 @@ export default function OnboardingPage() {
           </section>
 
           <div className="flex flex-col gap-3">
-            <Link
-              className="flex min-h-12 items-center justify-center rounded-full bg-[#8FB996] px-5 text-base font-semibold text-white shadow-[0_10px_24px_rgba(143,185,150,0.38)] transition hover:bg-[#82AD8A]"
-              href="/"
+            <PrimaryButton
+              className="shadow-[0_10px_24px_rgba(143,185,150,0.38)]"
+              onClick={handleStartTinyStep}
             >
               開始我的一點點
-            </Link>
+            </PrimaryButton>
             <SecondaryButton onClick={() => setStep(2)}>
               重新選擇
             </SecondaryButton>

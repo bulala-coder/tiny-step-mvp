@@ -57,6 +57,8 @@
 
 首頁現在會優先顯示第一個 `localStorage` 本地習慣，並可以直接從首頁完成最低版本、理想版本或休息紀錄。這些首頁打卡紀錄同樣是 prototype 暫存，之後會改由 Supabase `habit_logs` 儲存。
 
+`/onboarding` 現在會把第一個建議習慣存到 `localStorage`，完成後回到首頁。現階段建議內容仍是固定 prototype，尚未接 AI 拆解。
+
 本地建立的習慣可以刪除；刪除只影響目前瀏覽器的 `localStorage`。內建的 demo habits 不會被刪除。
 
 ## Supabase Schema
