@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { BottomNavigation } from "../../components/bottom-navigation";
 import { PageShell } from "../../components/page-shell";
 import { SoftCard } from "../../components/soft-card";
 import { getHabitById } from "../../lib/habits";
-import { getLocalHabits } from "../../lib/local-habits";
+import { deleteLocalHabit, getLocalHabits } from "../../lib/local-habits";
 import type { WeekLogStatus } from "../../lib/habits";
 import type { LocalHabit } from "../../lib/local-habits";
 
@@ -15,6 +16,7 @@ type HabitDetailClientProps = {
 };
 
 type DetailHabit = {
+  id?: string;
   title: string;
   categoryLabel: string;
   identityStatement: string;
@@ -32,6 +34,9 @@ type DetailHabit = {
   isLocal: boolean;
 };
 
+const deleteConfirmMessage =
+  "確定要刪除這個本地習慣嗎？這只會刪除目前瀏覽器中的暫存資料。";
+
 const emptyWeekLog: DetailHabit["weekLog"] = [
   { day: "一", status: "" },
   { day: "二", status: "" },
@@ -44,6 +49,7 @@ const emptyWeekLog: DetailHabit["weekLog"] = [
 
 function getLocalDetailHabit(habit: LocalHabit): DetailHabit {
   return {
+    id: habit.id,
     title: habit.title,
     categoryLabel: habit.categoryLabel,
     identityStatement: habit.identityStatement,
@@ -62,6 +68,7 @@ function getLocalDetailHabit(habit: LocalHabit): DetailHabit {
 }
 
 export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
+  const router = useRouter();
   const demoHabit = getHabitById(habitId);
   const [localHabit, setLocalHabit] = useState<DetailHabit | null>(null);
   const [hasCheckedLocalHabits, setHasCheckedLocalHabits] = useState(
@@ -147,6 +154,16 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
     { label: "累積完成", value: `${habit.totalCompleted} 次` },
     { label: "本週完成率", value: habit.weeklyCompletion },
   ];
+
+  function handleDeleteLocalHabit() {
+    if (!habit?.id || !window.confirm(deleteConfirmMessage)) {
+      return;
+    }
+
+    if (deleteLocalHabit(habit.id)) {
+      router.push("/habits");
+    }
+  }
 
   return (
     <>
@@ -252,6 +269,15 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
           >
             回到習慣列表
           </Link>
+          {habit.isLocal ? (
+            <button
+              className="mx-auto rounded-full px-4 py-2 text-sm font-semibold text-[#7A8B80] underline-offset-4 transition hover:text-[#2F3E35] hover:underline"
+              onClick={handleDeleteLocalHabit}
+              type="button"
+            >
+              刪除這個本地習慣
+            </button>
+          ) : null}
         </div>
       </PageShell>
 

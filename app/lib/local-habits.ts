@@ -70,6 +70,31 @@ export function saveLocalHabit(habit: LocalHabit) {
   }
 }
 
+export function updateLocalHabits(habits: LocalHabit[]) {
+  if (!canUseLocalStorage()) {
+    return false;
+  }
+
+  try {
+    window.localStorage.setItem(
+      LOCAL_HABITS_STORAGE_KEY,
+      JSON.stringify(habits),
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function deleteLocalHabit(id: string) {
+  if (!canUseLocalStorage()) {
+    return false;
+  }
+
+  const nextHabits = getLocalHabits().filter((habit) => habit.id !== id);
+  return updateLocalHabits(nextHabits);
+}
+
 export function clearLocalHabits() {
   if (!canUseLocalStorage()) {
     return false;

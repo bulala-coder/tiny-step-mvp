@@ -6,8 +6,11 @@ import { BottomNavigation } from "../components/bottom-navigation";
 import { PageShell } from "../components/page-shell";
 import { SoftCard } from "../components/soft-card";
 import { demoHabits } from "../lib/habits";
-import { getLocalHabits } from "../lib/local-habits";
+import { deleteLocalHabit, getLocalHabits } from "../lib/local-habits";
 import type { LocalHabit } from "../lib/local-habits";
+
+const deleteConfirmMessage =
+  "確定要刪除這個本地習慣嗎？這只會刪除目前瀏覽器中的暫存資料。";
 
 export default function HabitsPage() {
   const [localHabits, setLocalHabits] = useState<LocalHabit[]>([]);
@@ -19,6 +22,18 @@ export default function HabitsPage() {
 
     return () => window.clearTimeout(timerId);
   }, []);
+
+  function handleDeleteLocalHabit(id: string) {
+    if (!window.confirm(deleteConfirmMessage)) {
+      return;
+    }
+
+    if (deleteLocalHabit(id)) {
+      setLocalHabits((currentHabits) =>
+        currentHabits.filter((habit) => habit.id !== id),
+      );
+    }
+  }
 
   return (
     <>
@@ -75,12 +90,21 @@ export default function HabitsPage() {
                   </div>
                 </div>
 
-                <Link
-                  className="mt-5 flex min-h-11 items-center justify-center rounded-full bg-[#EEF4EC] px-5 text-base font-semibold text-[#2F3E35] transition hover:bg-[#E4EFE2]"
-                  href={`/habits/${habit.id}`}
-                >
-                  查看詳情
-                </Link>
+                <div className="mt-5 flex flex-col gap-3">
+                  <Link
+                    className="flex min-h-11 items-center justify-center rounded-full bg-[#EEF4EC] px-5 text-base font-semibold text-[#2F3E35] transition hover:bg-[#E4EFE2]"
+                    href={`/habits/${habit.id}`}
+                  >
+                    查看詳情
+                  </Link>
+                  <button
+                    className="mx-auto rounded-full px-4 py-2 text-sm font-semibold text-[#7A8B80] underline-offset-4 transition hover:text-[#2F3E35] hover:underline"
+                    onClick={() => handleDeleteLocalHabit(habit.id)}
+                    type="button"
+                  >
+                    刪除
+                  </button>
+                </div>
               </SoftCard>
             ))}
           </section>

@@ -53,6 +53,8 @@
 
 `/habits/new` 建立的習慣目前會暫存在瀏覽器 `localStorage`，並顯示在 `/habits` 列表中，也可以進入本地習慣詳情頁。這只是 prototype 暫存，尚未與 Supabase 同步；之後接 Supabase 後會改成資料庫儲存。
 
+本地建立的習慣可以刪除；刪除只影響目前瀏覽器的 `localStorage`。內建的 demo habits 不會被刪除。
+
 ## Supabase Schema
 
 Schema 檔案位置：`supabase/schema.sql`
