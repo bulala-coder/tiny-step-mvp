@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { BottomNavigation } from "../components/bottom-navigation";
+import { PageShell } from "../components/page-shell";
+import { SecondaryButton } from "../components/secondary-button";
+import { SoftCard } from "../components/soft-card";
 
 type CoachScenario = {
   id: string;
@@ -72,8 +75,8 @@ export default function CoachPage() {
   );
 
   return (
-    <main className="min-h-dvh bg-[#F8F5EF] px-5 pb-28 pt-10 text-[#2F3E35]">
-      <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+    <>
+      <PageShell contentClassName="gap-6">
         <header className="pt-6">
           <p className="text-sm font-medium text-[#6C7D70]">
             今天你需要哪種幫助？
@@ -107,9 +110,9 @@ export default function CoachPage() {
         </section>
 
         {selectedScenario ? (
-          <section
+          <SoftCard
             aria-live="polite"
-            className="rounded-[2rem] bg-white p-6 shadow-[0_18px_55px_rgba(47,62,53,0.12)]"
+            className="p-6"
           >
             <p className="text-sm font-semibold text-[#8FB996]">教練回覆</p>
             <div className="mt-4 space-y-2 text-lg leading-8 text-[#53645A]">
@@ -117,14 +120,13 @@ export default function CoachPage() {
                 <p key={line}>{line}</p>
               ))}
             </div>
-            <button
-              className="mt-6 min-h-12 w-full rounded-full bg-[#EEF4EC] px-5 text-base font-semibold text-[#2F3E35] transition hover:bg-[#E4EFE2]"
+            <SecondaryButton
+              className="mt-6 w-full"
               onClick={() => setSelectedScenario(null)}
-              type="button"
             >
               我知道了
-            </button>
-          </section>
+            </SecondaryButton>
+          </SoftCard>
         ) : (
           <section className="rounded-[1.75rem] bg-[#EAF3E9] p-5">
             <p className="text-sm font-semibold text-[#6C7D70]">小提醒</p>
@@ -133,9 +135,9 @@ export default function CoachPage() {
             </p>
           </section>
         )}
-      </div>
+      </PageShell>
 
       <BottomNavigation activeItem="coach" />
-    </main>
+    </>
   );
 }

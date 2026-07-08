@@ -1,8 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import type { FormEvent } from "react";
+import { useState } from "react";
 import { BottomNavigation } from "../../components/bottom-navigation";
+import { PageShell } from "../../components/page-shell";
+import { PrimaryButton } from "../../components/primary-button";
+import { SoftCard } from "../../components/soft-card";
 
 type HabitForm = {
   name: string;
@@ -49,8 +53,8 @@ export default function NewHabitPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-[#F8F5EF] px-5 pb-28 pt-10 text-[#2F3E35]">
-      <div className="mx-auto flex w-full max-w-md flex-col gap-5">
+    <>
+      <PageShell>
         <header className="pt-6">
           <p className="text-sm font-medium text-[#6C7D70]">
             先從小到不會失敗的一點點開始
@@ -167,19 +171,16 @@ export default function NewHabitPage() {
               />
             </label>
 
-            <button
-              className="min-h-12 rounded-full bg-[#8FB996] px-5 text-base font-semibold text-white shadow-[0_10px_24px_rgba(143,185,150,0.38)] transition hover:bg-[#82AD8A]"
-              type="submit"
-            >
+            <PrimaryButton type="submit">
               建立我的一點點
-            </button>
+            </PrimaryButton>
           </div>
         </form>
 
         {isCreated ? (
-          <section
+          <SoftCard
             aria-live="polite"
-            className="rounded-[2rem] bg-white p-6 shadow-[0_18px_55px_rgba(47,62,53,0.12)]"
+            className="p-6"
           >
             <p className="text-sm font-semibold text-[#8FB996]">
               已建立微習慣
@@ -190,7 +191,7 @@ export default function NewHabitPage() {
             <p className="mt-3 rounded-3xl bg-[#F8F5EF] px-5 py-4 text-base leading-7 text-[#53645A]">
               你正在成為：{form.identity.replace(/^我正在成為/, "")}
             </p>
-          </section>
+          </SoftCard>
         ) : null}
 
         <Link
@@ -199,9 +200,9 @@ export default function NewHabitPage() {
         >
           回到習慣列表
         </Link>
-      </div>
+      </PageShell>
 
       <BottomNavigation activeItem="habits" />
-    </main>
+    </>
   );
 }

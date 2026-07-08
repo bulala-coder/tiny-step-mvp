@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { BottomNavigation } from "../components/bottom-navigation";
+import { PageShell } from "../components/page-shell";
+import { SoftCard } from "../components/soft-card";
 import { demoHabits } from "../lib/habits";
 
 export default function HabitsPage() {
   return (
-    <main className="min-h-dvh bg-[#F8F5EF] px-5 pb-28 pt-10 text-[#2F3E35]">
-      <div className="mx-auto flex w-full max-w-md flex-col gap-5">
+    <>
+      <PageShell>
         <header className="pt-6">
           <p className="text-sm font-medium text-[#6C7D70]">正在培養的一點點</p>
           <h1 className="mt-3 text-5xl font-semibold tracking-normal">習慣</h1>
@@ -20,8 +22,8 @@ export default function HabitsPage() {
 
         <section aria-label="習慣列表" className="mt-3 flex flex-col gap-4">
           {demoHabits.map((habit) => (
-            <article
-              className="rounded-[2rem] bg-white p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]"
+            <SoftCard
+              className="p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]"
               key={habit.id}
             >
               <div className="flex items-start justify-between gap-4">
@@ -58,12 +60,12 @@ export default function HabitsPage() {
               >
                 查看詳情
               </Link>
-            </article>
+            </SoftCard>
           ))}
         </section>
-      </div>
+      </PageShell>
 
       <BottomNavigation activeItem="habits" />
-    </main>
+    </>
   );
 }

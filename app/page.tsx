@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { BottomNavigation } from "./components/bottom-navigation";
+import { PageShell } from "./components/page-shell";
+import { SoftCard } from "./components/soft-card";
 
 type CheckInStatus = "completed_minimum" | "completed_ideal" | "rest";
 
@@ -62,8 +64,8 @@ export default function Home() {
   const currentStats = currentContent?.stats ?? defaultStats;
 
   return (
-    <main className="min-h-dvh bg-[#F8F5EF] px-5 pb-28 pt-10 text-[#2F3E35]">
-      <div className="mx-auto flex w-full max-w-md flex-col gap-7">
+    <>
+      <PageShell contentClassName="gap-7">
         <header className="pt-6">
           <p className="text-sm font-medium text-[#6C7D70]">AI 微習慣養成 App</p>
           <h1 className="mt-3 text-5xl font-semibold tracking-normal">一點點</h1>
@@ -72,9 +74,9 @@ export default function Home() {
           </p>
         </header>
 
-        <section
+        <SoftCard
           aria-labelledby="today-habit"
-          className="rounded-[2rem] bg-white p-6 shadow-[0_18px_55px_rgba(47,62,53,0.12)]"
+          className="p-6"
         >
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -137,7 +139,7 @@ export default function Home() {
               重新選擇
             </button>
           ) : null}
-        </section>
+        </SoftCard>
 
         <section aria-label="成長統計" className="grid grid-cols-3 gap-3">
           {currentStats.map((stat) => (
@@ -157,9 +159,9 @@ export default function Home() {
             不需要一次變很多，只要替未來的自己留下一個小小的證據。
           </p>
         </section>
-      </div>
+      </PageShell>
 
       <BottomNavigation activeItem="home" />
-    </main>
+    </>
   );
 }

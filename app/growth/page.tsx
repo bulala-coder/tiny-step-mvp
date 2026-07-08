@@ -1,4 +1,6 @@
 import { BottomNavigation } from "../components/bottom-navigation";
+import { PageShell } from "../components/page-shell";
+import { SoftCard } from "../components/soft-card";
 
 type Ability = {
   name: string;
@@ -19,8 +21,8 @@ const earnedTitles = ["一點點學徒", "火種守護者"];
 
 export default function GrowthPage() {
   return (
-    <main className="min-h-dvh bg-[#F8F5EF] px-5 pb-28 pt-10 text-[#2F3E35]">
-      <div className="mx-auto flex w-full max-w-md flex-col gap-5">
+    <>
+      <PageShell>
         <header className="pt-6">
           <p className="text-sm font-medium text-[#6C7D70]">
             你正在累積每一天的一點點
@@ -28,7 +30,7 @@ export default function GrowthPage() {
           <h1 className="mt-3 text-5xl font-semibold tracking-normal">成長</h1>
         </header>
 
-        <section className="rounded-[2rem] bg-white p-6 shadow-[0_18px_55px_rgba(47,62,53,0.12)]">
+        <SoftCard className="p-6">
           <p className="text-sm font-semibold text-[#8FB996]">總累積</p>
           <h2 className="mt-3 text-3xl font-semibold leading-tight">
             你已經完成 20 次微行動
@@ -36,11 +38,11 @@ export default function GrowthPage() {
           <p className="mt-5 rounded-3xl bg-[#F8F5EF] px-5 py-4 text-base leading-7 text-[#53645A]">
             你正在慢慢成為：每天接觸日文的人
           </p>
-        </section>
+        </SoftCard>
 
-        <section
+        <SoftCard
           aria-labelledby="abilities-heading"
-          className="rounded-[2rem] bg-white p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]"
+          className="p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]"
         >
           <h2 id="abilities-heading" className="text-xl font-semibold">
             能力值
@@ -77,11 +79,11 @@ export default function GrowthPage() {
               </div>
             ))}
           </div>
-        </section>
+        </SoftCard>
 
-        <section
+        <SoftCard
           aria-labelledby="titles-heading"
-          className="rounded-[2rem] bg-white p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]"
+          className="p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]"
         >
           <h2 id="titles-heading" className="text-xl font-semibold">
             稱號
@@ -108,7 +110,7 @@ export default function GrowthPage() {
               條件：累積完成 30 次
             </p>
           </div>
-        </section>
+        </SoftCard>
 
         <section className="rounded-[1.75rem] bg-[#EAF3E9] p-5">
           <p className="text-base leading-7">小行動不是沒有用。</p>
@@ -116,9 +118,9 @@ export default function GrowthPage() {
             它們正在慢慢留下痕跡。
           </p>
         </section>
-      </div>
+      </PageShell>
 
       <BottomNavigation activeItem="growth" />
-    </main>
+    </>
   );
 }

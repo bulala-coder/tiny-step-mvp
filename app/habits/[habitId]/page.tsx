@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { BottomNavigation } from "../../components/bottom-navigation";
+import { PageShell } from "../../components/page-shell";
+import { SoftCard } from "../../components/soft-card";
 import { getHabitById } from "../../lib/habits";
 
 type HabitDetailPageProps = {
@@ -16,9 +18,9 @@ export default async function HabitDetailPage({
 
   if (!habit) {
     return (
-      <main className="min-h-dvh bg-[#F8F5EF] px-5 pb-28 pt-10 text-[#2F3E35]">
-        <div className="mx-auto flex w-full max-w-md flex-col gap-5">
-          <section className="mt-16 rounded-[2rem] bg-white p-6 shadow-[0_18px_55px_rgba(47,62,53,0.12)]">
+      <>
+        <PageShell>
+          <SoftCard className="mt-16 p-6">
             <p className="text-2xl font-semibold">找不到這個習慣。</p>
             <p className="mt-4 text-base leading-7 text-[#53645A]">
               也許它已經被暫停或移除。
@@ -29,11 +31,11 @@ export default async function HabitDetailPage({
             >
               回到習慣列表
             </Link>
-          </section>
-        </div>
+          </SoftCard>
+        </PageShell>
 
         <BottomNavigation activeItem="habits" />
-      </main>
+      </>
     );
   }
 
@@ -44,8 +46,8 @@ export default async function HabitDetailPage({
   ];
 
   return (
-    <main className="min-h-dvh bg-[#F8F5EF] px-5 pb-28 pt-10 text-[#2F3E35]">
-      <div className="mx-auto flex w-full max-w-md flex-col gap-5">
+    <>
+      <PageShell>
         <header className="pt-6">
           <span className="inline-flex rounded-full bg-[#EAF3E9] px-3 py-1 text-xs font-semibold text-[#5F7F66]">
             {habit.categoryLabel}
@@ -55,22 +57,22 @@ export default async function HabitDetailPage({
           </h1>
         </header>
 
-        <section className="rounded-[2rem] bg-white p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]">
+        <SoftCard className="p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]">
           <p className="text-sm font-semibold text-[#8FB996]">身份句</p>
           <p className="mt-3 text-lg leading-8 text-[#53645A]">
             {habit.identityStatement}
           </p>
-        </section>
+        </SoftCard>
 
         <section className="grid gap-4">
-          <div className="rounded-[1.75rem] bg-white p-5 shadow-[0_12px_36px_rgba(47,62,53,0.08)]">
+          <SoftCard className="rounded-[1.75rem] p-5 shadow-[0_12px_36px_rgba(47,62,53,0.08)]">
             <p className="text-sm font-semibold text-[#7A8B80]">最低版本</p>
             <p className="mt-2 text-xl font-semibold">{habit.minimumAction}</p>
-          </div>
-          <div className="rounded-[1.75rem] bg-white p-5 shadow-[0_12px_36px_rgba(47,62,53,0.08)]">
+          </SoftCard>
+          <SoftCard className="rounded-[1.75rem] p-5 shadow-[0_12px_36px_rgba(47,62,53,0.08)]">
             <p className="text-sm font-semibold text-[#7A8B80]">理想版本</p>
             <p className="mt-2 text-xl font-semibold">{habit.idealAction}</p>
-          </div>
+          </SoftCard>
         </section>
 
         <section aria-label="習慣統計" className="grid grid-cols-3 gap-3">
@@ -85,7 +87,7 @@ export default async function HabitDetailPage({
           ))}
         </section>
 
-        <section className="rounded-[2rem] bg-white p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]">
+        <SoftCard className="p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]">
           <h2 className="text-xl font-semibold">本週紀錄</h2>
           <div className="mt-5 grid grid-cols-7 gap-2">
             {habit.weekLog.map((record) => (
@@ -108,9 +110,9 @@ export default async function HabitDetailPage({
               </div>
             ))}
           </div>
-        </section>
+        </SoftCard>
 
-        <section className="rounded-[2rem] bg-white p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]">
+        <SoftCard className="p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]">
           <h2 className="text-xl font-semibold">最近筆記</h2>
           <div className="mt-4 space-y-3 text-base leading-7 text-[#53645A]">
             {habit.recentNotes.map((note) => (
@@ -119,7 +121,7 @@ export default async function HabitDetailPage({
               </p>
             ))}
           </div>
-        </section>
+        </SoftCard>
 
         <div className="flex flex-col gap-3">
           <Link
@@ -135,9 +137,9 @@ export default async function HabitDetailPage({
             回到習慣列表
           </Link>
         </div>
-      </div>
+      </PageShell>
 
       <BottomNavigation activeItem="habits" />
-    </main>
+    </>
   );
 }
