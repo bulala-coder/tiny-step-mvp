@@ -50,6 +50,14 @@
 
 尚未接後端資料庫。
 
+## Supabase Schema
+
+Schema 檔案位置：`supabase/schema.sql`
+
+目前尚未連接 Supabase。
+
+之後建立 Supabase 專案後，可以先將此 SQL 貼到 Supabase SQL Editor 執行。
+
 ## 下一步開發計畫
 
 1. 整理 UI component
