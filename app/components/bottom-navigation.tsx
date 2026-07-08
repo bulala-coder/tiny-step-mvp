@@ -1,13 +1,13 @@
 import Link from "next/link";
 
 type BottomNavigationProps = {
-  activeItem: "home" | "habits";
+  activeItem: "home" | "habits" | "coach";
 };
 
 const navItems = [
   { id: "home", label: "首頁", href: "/" },
   { id: "habits", label: "習慣", href: "/habits" },
-  { id: "coach", label: "教練", href: "#" },
+  { id: "coach", label: "教練", href: "/coach" },
   { id: "growth", label: "成長", href: "#" },
 ] as const;
 
