@@ -75,12 +75,12 @@ export default function HabitsPage() {
                   </div>
                 </div>
 
-                <a
+                <Link
                   className="mt-5 flex min-h-11 items-center justify-center rounded-full bg-[#EEF4EC] px-5 text-base font-semibold text-[#2F3E35] transition hover:bg-[#E4EFE2]"
-                  href="#"
+                  href={`/habits/${habit.id}`}
                 >
                   查看詳情
-                </a>
+                </Link>
               </SoftCard>
             ))}
           </section>
