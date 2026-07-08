@@ -15,6 +15,7 @@
 ## 目前完成頁面
 
 - `/` 首頁：今日微習慣與打卡
+- `/onboarding` 新手引導流程
 - `/habits` 習慣列表
 - `/habits/new` 建立微習慣
 - `/habits/[habitId]` 習慣詳情

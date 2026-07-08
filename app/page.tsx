@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { BottomNavigation } from "./components/bottom-navigation";
 import { PageShell } from "./components/page-shell";
@@ -72,12 +73,15 @@ export default function Home() {
           <p className="mt-4 max-w-xs text-lg leading-8 text-[#53645A]">
             每天一點點，慢慢變成你想成為的人。
           </p>
+          <Link
+            className="mt-5 inline-flex rounded-full bg-white/70 px-4 py-2 text-sm font-semibold text-[#6C7D70] shadow-[0_8px_22px_rgba(47,62,53,0.06)] transition hover:bg-white hover:text-[#2F3E35]"
+            href="/onboarding"
+          >
+            第一次使用？建立你的第一個微習慣
+          </Link>
         </header>
 
-        <SoftCard
-          aria-labelledby="today-habit"
-          className="p-6"
-        >
+        <SoftCard aria-labelledby="today-habit" className="p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p id="today-habit" className="text-sm font-semibold text-[#8FB996]">
