@@ -59,6 +59,8 @@
 
 `/onboarding` 現在會把第一個建議習慣存到 `localStorage`，完成後回到首頁。現階段建議內容仍是固定 prototype，尚未接 AI 拆解。
 
+`/growth` 現在會讀取 `localStorage` 中的本地 habits 與 logs，顯示本地微行動總數、能力值與稱號。能力值與稱號仍是 prototype 規則；之後會改由 Supabase `user_stats` 與 `habit_logs` 計算。
+
 本地建立的習慣可以刪除；刪除只影響目前瀏覽器的 `localStorage`。內建的 demo habits 不會被刪除。
 
 ## Supabase Schema
