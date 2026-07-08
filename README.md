@@ -58,6 +58,8 @@ Schema 檔案位置：`supabase/schema.sql`
 
 之後建立 Supabase 專案後，可以先將此 SQL 貼到 Supabase SQL Editor 執行。
 
+目前 `updated_at` 欄位尚未加入自動更新 trigger，之後接資料寫入時再視需求補上。
+
 ## 下一步開發計畫
 
 1. 整理 UI component

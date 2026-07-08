@@ -82,6 +82,15 @@ create table if not exists public.coach_messages (
   created_at timestamptz default now()
 );
 
+create index if not exists habits_user_id_idx
+on public.habits(user_id);
+
+create index if not exists habit_logs_user_habit_date_idx
+on public.habit_logs(user_id, habit_id, log_date);
+
+create index if not exists coach_messages_user_created_at_idx
+on public.coach_messages(user_id, created_at desc);
+
 alter table public.profiles enable row level security;
 alter table public.habits enable row level security;
 alter table public.habit_logs enable row level security;
