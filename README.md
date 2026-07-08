@@ -1,8 +1,10 @@
-# 一點點｜TinyStep MVP
+# 一點點｜TinyStep MVP v1.0-local
 
 ## 產品說明
 
 一點點是一個 AI 微習慣養成 App，幫助使用者每天完成小到不會失敗的行動，慢慢變成想成為的人。
+
+目前版本是 local-first prototype：主要互動已可在瀏覽器本機完成，資料暫存在 `localStorage`，尚未連接 Supabase、登入系統或 AI API。
 
 ## 核心理念
 
@@ -28,7 +30,8 @@
 - TypeScript
 - Tailwind CSS
 - React `useState`
-- 靜態前端 prototype，目前尚未接 Supabase 與 AI API
+- localStorage 本地暫存
+- local-first 前端 prototype，目前尚未接 Supabase 與 AI API
 
 ## 本機啟動方式
 
@@ -47,7 +50,7 @@
 
 ## 目前資料狀態
 
-目前使用 `app/lib/habits.ts` 中的 `demoHabits` 假資料。
+目前使用 `app/lib/habits.ts` 中的 `demoHabits` 假資料，並支援使用瀏覽器 `localStorage` 暫存本地 habits 與 logs。
 
 尚未接後端資料庫。
 
@@ -62,6 +65,8 @@
 `/growth` 現在會讀取 `localStorage` 中的本地 habits 與 logs，顯示本地微行動總數、能力值與稱號。能力值與稱號仍是 prototype 規則；之後會改由 Supabase `user_stats` 與 `habit_logs` 計算。
 
 本地建立的習慣可以刪除；刪除只影響目前瀏覽器的 `localStorage`。內建的 demo habits 不會被刪除。
+
+`localStorage` 是本機 prototype 暫存：換瀏覽器、清除網站資料、使用無痕模式或換裝置時，資料不會同步，也可能消失。
 
 ## Supabase Schema
 

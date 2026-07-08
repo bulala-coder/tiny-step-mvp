@@ -242,6 +242,7 @@ export function clearLocalHabits() {
 
   try {
     window.localStorage.removeItem(LOCAL_HABITS_STORAGE_KEY);
+    window.localStorage.removeItem(LOCAL_HABIT_LOGS_STORAGE_KEY);
     return true;
   } catch {
     return false;
