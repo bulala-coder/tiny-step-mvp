@@ -7,9 +7,19 @@ import { BottomNavigation } from "../../components/bottom-navigation";
 import { PageShell } from "../../components/page-shell";
 import { SoftCard } from "../../components/soft-card";
 import { getHabitById } from "../../lib/habits";
-import { deleteLocalHabit, getLocalHabits } from "../../lib/local-habits";
+import {
+  deleteLocalHabit,
+  getLocalDateString,
+  getLocalHabitLogs,
+  getLocalHabits,
+  saveLocalHabitLog,
+} from "../../lib/local-habits";
 import type { WeekLogStatus } from "../../lib/habits";
-import type { LocalHabit } from "../../lib/local-habits";
+import type {
+  LocalHabit,
+  LocalHabitLog,
+  LocalHabitLogStatus,
+} from "../../lib/local-habits";
 
 type HabitDetailClientProps = {
   habitId: string;
@@ -37,17 +47,99 @@ type DetailHabit = {
 const deleteConfirmMessage =
   "確定要刪除這個本地習慣嗎？這只會刪除目前瀏覽器中的暫存資料。";
 
-const emptyWeekLog: DetailHabit["weekLog"] = [
-  { day: "一", status: "" },
-  { day: "二", status: "" },
-  { day: "三", status: "" },
-  { day: "四", status: "" },
-  { day: "五", status: "" },
-  { day: "六", status: "" },
-  { day: "日", status: "" },
-];
+const weekDayLabels = ["日", "一", "二", "三", "四", "五", "六"];
 
-function getLocalDetailHabit(habit: LocalHabit): DetailHabit {
+const feedbackMessages: Record<LocalHabitLogStatus, string[]> = {
+  completed_minimum: ["很好。", "你今天守住了和自己的約定。"],
+  completed_ideal: ["很棒。", "你今天不只守住習慣，還多走了一點。"],
+  rest: ["收到。", "今天先休息沒關係。", "明天我們從最低版本回來。"],
+};
+
+const logNoteLabels: Record<LocalHabitLogStatus, string> = {
+  completed_minimum: "完成最低版本",
+  completed_ideal: "完成理想版本",
+  rest: "今天休息",
+};
+
+function isCompletedLog(log: LocalHabitLog) {
+  return (
+    log.status === "completed_minimum" || log.status === "completed_ideal"
+  );
+}
+
+function getDateFromString(dateString: string) {
+  return new Date(`${dateString}T00:00:00`);
+}
+
+function getDateOffsetString(daysOffset: number) {
+  const date = new Date();
+  date.setDate(date.getDate() + daysOffset);
+
+  return getLocalDateString(date);
+}
+
+function getPreviousDateString(dateString: string) {
+  const date = getDateFromString(dateString);
+  date.setDate(date.getDate() - 1);
+
+  return getLocalDateString(date);
+}
+
+function getRecentSevenDays() {
+  return Array.from({ length: 7 }, (_, index) => {
+    const dateString = getDateOffsetString(index - 6);
+    const date = getDateFromString(dateString);
+
+    return {
+      dateString,
+      label: weekDayLabels[date.getDay()],
+    };
+  });
+}
+
+function getLocalHabitStreak(logs: LocalHabitLog[]) {
+  let streak = 0;
+  let cursorDate = getLocalDateString();
+
+  while (true) {
+    const log = logs.find((currentLog) => currentLog.logDate === cursorDate);
+
+    if (!log || !isCompletedLog(log)) {
+      return streak;
+    }
+
+    streak += 1;
+    cursorDate = getPreviousDateString(cursorDate);
+  }
+}
+
+function getLocalDetailHabit(habit: LocalHabit, logs: LocalHabitLog[]): DetailHabit {
+  const recentDays = getRecentSevenDays();
+  const completedLogs = logs.filter(isCompletedLog);
+  const completedDates = new Set(completedLogs.map((log) => log.logDate));
+  const recentCompletedCount = recentDays.filter((day) =>
+    completedDates.has(day.dateString),
+  ).length;
+  const weekLog = recentDays.map((day) => {
+    const log = logs.find((currentLog) => currentLog.logDate === day.dateString);
+    const status: WeekLogStatus =
+      log && isCompletedLog(log) ? "✓" : log?.status === "rest" ? "休" : "";
+
+    return {
+      day: day.label,
+      status,
+    };
+  });
+  const recentNotes = [...logs]
+    .sort((firstLog, secondLog) => {
+      return (
+        secondLog.logDate.localeCompare(firstLog.logDate) ||
+        secondLog.createdAt.localeCompare(firstLog.createdAt)
+      );
+    })
+    .slice(0, 3)
+    .map((log) => `${log.logDate}：${logNoteLabels[log.status]}`);
+
   return {
     id: habit.id,
     title: habit.title,
@@ -56,13 +148,14 @@ function getLocalDetailHabit(habit: LocalHabit): DetailHabit {
     minimumAction: habit.minimumAction,
     idealAction: habit.idealAction,
     reminderTime: habit.reminderTime,
-    streakCount: 0,
-    totalCompleted: 0,
-    weeklyCompletion: "0 / 7",
-    weekLog: emptyWeekLog,
-    recentNotes: [
-      "還沒有筆記。完成第一個一點點後，這裡會開始留下紀錄。",
-    ],
+    streakCount: getLocalHabitStreak(logs),
+    totalCompleted: completedLogs.length,
+    weeklyCompletion: `${recentCompletedCount} / 7`,
+    weekLog,
+    recentNotes:
+      recentNotes.length > 0
+        ? recentNotes
+        : ["還沒有筆記。完成第一個一點點後，這裡會開始留下紀錄。"],
     isLocal: true,
   };
 }
@@ -71,6 +164,7 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
   const router = useRouter();
   const demoHabit = getHabitById(habitId);
   const [localHabit, setLocalHabit] = useState<DetailHabit | null>(null);
+  const [checkInFeedback, setCheckInFeedback] = useState<string[] | null>(null);
   const [hasCheckedLocalHabits, setHasCheckedLocalHabits] = useState(
     Boolean(demoHabit),
   );
@@ -82,7 +176,11 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
 
     const timerId = window.setTimeout(() => {
       const matchedHabit = getLocalHabits().find((habit) => habit.id === habitId);
-      setLocalHabit(matchedHabit ? getLocalDetailHabit(matchedHabit) : null);
+      const matchedLogs = getLocalHabitLogs(habitId);
+
+      setLocalHabit(
+        matchedHabit ? getLocalDetailHabit(matchedHabit, matchedLogs) : null,
+      );
       setHasCheckedLocalHabits(true);
     }, 0);
 
@@ -165,6 +263,36 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
     }
   }
 
+  function handleLocalCheckIn(status: LocalHabitLogStatus) {
+    if (!habit?.id) {
+      return;
+    }
+
+    const today = getLocalDateString();
+    const log: LocalHabitLog = {
+      id:
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `${habit.id}-${today}-${Date.now()}`,
+      habitId: habit.id,
+      logDate: today,
+      status,
+      createdAt: new Date().toISOString(),
+    };
+
+    if (saveLocalHabitLog(log)) {
+      const nextLogs = getLocalHabitLogs(habit.id);
+      const matchedHabit = getLocalHabits().find(
+        (currentHabit) => currentHabit.id === habit.id,
+      );
+
+      setLocalHabit(
+        matchedHabit ? getLocalDetailHabit(matchedHabit, nextLogs) : null,
+      );
+      setCheckInFeedback(feedbackMessages[status]);
+    }
+  }
+
   return (
     <>
       <PageShell>
@@ -219,6 +347,45 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
             </div>
           ))}
         </section>
+
+        {habit.isLocal ? (
+          <SoftCard className="p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]">
+            <h2 className="text-xl font-semibold">今日打卡</h2>
+            <div className="mt-4 grid gap-3">
+              <button
+                className="min-h-12 rounded-full bg-[#8FB996] px-5 text-base font-semibold text-white shadow-[0_10px_24px_rgba(143,185,150,0.28)] transition hover:bg-[#82AD8A]"
+                onClick={() => handleLocalCheckIn("completed_minimum")}
+                type="button"
+              >
+                完成最低版本
+              </button>
+              <button
+                className="min-h-12 rounded-full bg-[#EEF4EC] px-5 text-base font-semibold text-[#2F3E35] transition hover:bg-[#E4EFE2]"
+                onClick={() => handleLocalCheckIn("completed_ideal")}
+                type="button"
+              >
+                完成理想版本
+              </button>
+              <button
+                className="min-h-12 rounded-full border border-[#E9E2D7] bg-white px-5 text-base font-semibold text-[#53645A] transition hover:bg-[#F8F5EF]"
+                onClick={() => handleLocalCheckIn("rest")}
+                type="button"
+              >
+                今天休息
+              </button>
+            </div>
+            {checkInFeedback ? (
+              <div
+                aria-live="polite"
+                className="mt-5 rounded-3xl bg-[#F8F5EF] px-4 py-3 text-base leading-7 text-[#53645A]"
+              >
+                {checkInFeedback.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </div>
+            ) : null}
+          </SoftCard>
+        ) : null}
 
         <SoftCard className="p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]">
           <h2 className="text-xl font-semibold">本週紀錄</h2>
