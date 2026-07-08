@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BottomNavigation } from "../components/bottom-navigation";
 
 type Habit = {
+  id: string;
   name: string;
   category: string;
   streakDays: number;
@@ -11,6 +12,7 @@ type Habit = {
 
 const habits: Habit[] = [
   {
+    id: "japanese-word",
     name: "每天看 1 個日文單字",
     category: "學習",
     streakDays: 8,
@@ -18,6 +20,7 @@ const habits: Habit[] = [
     minimumVersion: "看 1 個日文單字",
   },
   {
+    id: "squat",
     name: "每天做 1 下深蹲",
     category: "運動",
     streakDays: 3,
@@ -25,6 +28,7 @@ const habits: Habit[] = [
     minimumVersion: "做 1 下深蹲",
   },
   {
+    id: "desk-clean",
     name: "每天整理桌面 30 秒",
     category: "生活秩序",
     streakDays: 2,
@@ -81,12 +85,12 @@ export default function HabitsPage() {
                 </div>
               </div>
 
-              <a
+              <Link
                 className="mt-5 flex min-h-11 items-center justify-center rounded-full bg-[#EEF4EC] px-5 text-base font-semibold text-[#2F3E35] transition hover:bg-[#E4EFE2]"
-                href="#"
+                href={`/habits/${habit.id}`}
               >
                 查看詳情
-              </a>
+              </Link>
             </article>
           ))}
         </section>
