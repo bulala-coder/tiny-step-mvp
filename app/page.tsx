@@ -1,13 +1,67 @@
-const stats = [
+"use client";
+
+import { useState } from "react";
+
+type CheckInStatus = "completed_minimum" | "completed_ideal" | "rest";
+
+type Stat = {
+  label: string;
+  value: string;
+};
+
+type Action = {
+  label: string;
+  status: CheckInStatus;
+};
+
+const defaultStats: Stat[] = [
   { label: "連續", value: "7 天" },
   { label: "累積", value: "19 次" },
   { label: "智力", value: "Lv.3" },
 ];
 
-const actions = ["我完成了", "我想做更多", "今天先休息"];
+const statusContent: Record<
+  CheckInStatus,
+  {
+    message: string[];
+    stats: Stat[];
+  }
+> = {
+  completed_minimum: {
+    message: ["很好。", "你今天守住了和自己的約定。"],
+    stats: [
+      { label: "連續", value: "8 天" },
+      { label: "累積", value: "20 次" },
+      { label: "智力", value: "Lv.3 +1" },
+    ],
+  },
+  completed_ideal: {
+    message: ["很棒。", "你今天不只守住習慣，還多走了一點。"],
+    stats: [
+      { label: "連續", value: "8 天" },
+      { label: "累積", value: "20 次" },
+      { label: "智力", value: "Lv.3 +2" },
+    ],
+  },
+  rest: {
+    message: ["收到。", "今天先休息沒關係。", "明天我們從最低版本回來。"],
+    stats: defaultStats,
+  },
+};
+
+const actions: Action[] = [
+  { label: "我完成了", status: "completed_minimum" },
+  { label: "我想做更多", status: "completed_ideal" },
+  { label: "今天先休息", status: "rest" },
+];
+
 const navItems = ["首頁", "習慣", "教練", "成長"];
 
 export default function Home() {
+  const [checkInStatus, setCheckInStatus] = useState<CheckInStatus | null>(null);
+  const currentContent = checkInStatus ? statusContent[checkInStatus] : null;
+  const currentStats = currentContent?.stats ?? defaultStats;
+
   return (
     <main className="min-h-dvh bg-[#F8F5EF] px-5 pb-28 pt-10 text-[#2F3E35]">
       <div className="mx-auto flex w-full max-w-md flex-col gap-7">
@@ -37,30 +91,57 @@ export default function Home() {
             </div>
           </div>
 
-          <p className="mt-5 rounded-3xl bg-[#F8F5EF] px-5 py-4 text-base leading-7 text-[#53645A]">
-            我正在成為每天接觸日文的人
-          </p>
+          <div className="mt-5 rounded-3xl bg-[#F8F5EF] px-5 py-4 text-base leading-7 text-[#53645A]">
+            {currentContent ? (
+              <div aria-live="polite" className="space-y-1">
+                {currentContent.message.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </div>
+            ) : (
+              <p>我正在成為每天接觸日文的人</p>
+            )}
+          </div>
 
           <div className="mt-6 flex flex-col gap-3">
-            {actions.map((action, index) => (
-              <button
-                className={[
-                  "min-h-12 rounded-full px-5 text-base font-semibold transition",
-                  index === 0
-                    ? "bg-[#8FB996] text-white shadow-[0_10px_24px_rgba(143,185,150,0.38)]"
-                    : "bg-[#EEF4EC] text-[#2F3E35]",
-                ].join(" ")}
-                key={action}
-                type="button"
-              >
-                {action}
-              </button>
-            ))}
+            {actions.map((action, index) => {
+              const isSelected = checkInStatus === action.status;
+
+              return (
+                <button
+                  aria-pressed={isSelected}
+                  className={[
+                    "min-h-12 rounded-full px-5 text-base font-semibold transition",
+                    isSelected
+                      ? "ring-2 ring-[#2F3E35]/15 ring-offset-2 ring-offset-white"
+                      : "",
+                    index === 0
+                      ? "bg-[#8FB996] text-white shadow-[0_10px_24px_rgba(143,185,150,0.38)]"
+                      : "bg-[#EEF4EC] text-[#2F3E35]",
+                  ].join(" ")}
+                  key={action.status}
+                  onClick={() => setCheckInStatus(action.status)}
+                  type="button"
+                >
+                  {action.label}
+                </button>
+              );
+            })}
           </div>
+
+          {checkInStatus ? (
+            <button
+              className="mx-auto mt-5 block rounded-full px-4 py-2 text-sm font-semibold text-[#6C7D70] underline-offset-4 transition hover:text-[#2F3E35] hover:underline"
+              onClick={() => setCheckInStatus(null)}
+              type="button"
+            >
+              重新選擇
+            </button>
+          ) : null}
         </section>
 
         <section aria-label="成長統計" className="grid grid-cols-3 gap-3">
-          {stats.map((stat) => (
+          {currentStats.map((stat) => (
             <div
               className="rounded-3xl bg-white px-3 py-4 text-center shadow-[0_12px_36px_rgba(47,62,53,0.08)]"
               key={stat.label}
