@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BottomNavigation } from "../components/bottom-navigation";
 
 type Habit = {
@@ -40,6 +41,13 @@ export default function HabitsPage() {
           <p className="text-sm font-medium text-[#6C7D70]">正在培養的一點點</p>
           <h1 className="mt-3 text-5xl font-semibold tracking-normal">習慣</h1>
         </header>
+
+        <Link
+          className="flex min-h-12 items-center justify-center rounded-full bg-[#8FB996] px-5 text-base font-semibold text-white shadow-[0_10px_24px_rgba(143,185,150,0.34)] transition hover:bg-[#82AD8A]"
+          href="/habits/new"
+        >
+          ＋ 新增微習慣
+        </Link>
 
         <section aria-label="習慣列表" className="mt-3 flex flex-col gap-4">
           {habits.map((habit) => (
