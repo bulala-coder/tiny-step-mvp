@@ -7,6 +7,8 @@ import { BottomNavigation } from "../../components/bottom-navigation";
 import { PageShell } from "../../components/page-shell";
 import { PrimaryButton } from "../../components/primary-button";
 import { SoftCard } from "../../components/soft-card";
+import { saveLocalHabit } from "../../lib/local-habits";
+import type { LocalHabit } from "../../lib/local-habits";
 
 type HabitForm = {
   name: string;
@@ -41,14 +43,33 @@ const initialForm: HabitForm = {
 export default function NewHabitPage() {
   const [form, setForm] = useState<HabitForm>(initialForm);
   const [isCreated, setIsCreated] = useState(false);
+  const [createdHabit, setCreatedHabit] = useState<LocalHabit | null>(null);
 
   function updateField(field: keyof HabitForm, value: string) {
     setForm((currentForm) => ({ ...currentForm, [field]: value }));
     setIsCreated(false);
+    setCreatedHabit(null);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const localHabit: LocalHabit = {
+      id:
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `local-${Date.now()}`,
+      title: form.name,
+      category: form.category,
+      categoryLabel: form.category,
+      identityStatement: form.identity,
+      minimumAction: form.minimumVersion,
+      idealAction: form.idealVersion,
+      reminderTime: form.reminderTime,
+      createdAt: new Date().toISOString(),
+    };
+
+    saveLocalHabit(localHabit);
+    setCreatedHabit(localHabit);
     setIsCreated(true);
   }
 
@@ -186,10 +207,14 @@ export default function NewHabitPage() {
               已建立微習慣
             </p>
             <p className="mt-4 text-lg font-semibold leading-8">
-              今天的一點點：{form.minimumVersion}
+              今天的一點點：{createdHabit?.minimumAction ?? form.minimumVersion}
             </p>
             <p className="mt-3 rounded-3xl bg-[#F8F5EF] px-5 py-4 text-base leading-7 text-[#53645A]">
-              你正在成為：{form.identity.replace(/^我正在成為/, "")}
+              你正在成為：
+              {(createdHabit?.identityStatement ?? form.identity).replace(
+                /^我正在成為/,
+                "",
+              )}
             </p>
           </SoftCard>
         ) : null}

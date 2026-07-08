@@ -51,6 +51,8 @@
 
 尚未接後端資料庫。
 
+`/habits/new` 建立的習慣目前會暫存在瀏覽器 `localStorage`，並顯示在 `/habits` 列表中。這只是 prototype 暫存，之後接 Supabase 後會改成資料庫儲存。
+
 ## Supabase Schema
 
 Schema 檔案位置：`supabase/schema.sql`
