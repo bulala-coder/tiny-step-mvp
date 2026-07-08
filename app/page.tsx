@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BottomNavigation } from "./components/bottom-navigation";
 
 type CheckInStatus = "completed_minimum" | "completed_ideal" | "rest";
 
@@ -54,8 +55,6 @@ const actions: Action[] = [
   { label: "我想做更多", status: "completed_ideal" },
   { label: "今天先休息", status: "rest" },
 ];
-
-const navItems = ["首頁", "習慣", "教練", "成長"];
 
 export default function Home() {
   const [checkInStatus, setCheckInStatus] = useState<CheckInStatus | null>(null);
@@ -160,22 +159,7 @@ export default function Home() {
         </section>
       </div>
 
-      <nav
-        aria-label="主要導覽"
-        className="fixed inset-x-0 bottom-0 border-t border-[#E5DED2] bg-[#F8F5EF]/95 px-5 py-3 backdrop-blur"
-      >
-        <div className="mx-auto grid max-w-md grid-cols-4 gap-2">
-          {navItems.map((item) => (
-            <a
-              className="rounded-full px-2 py-3 text-center text-sm font-medium text-[#53645A] first:bg-white first:text-[#2F3E35] first:shadow-[0_8px_22px_rgba(47,62,53,0.08)]"
-              href="#"
-              key={item}
-            >
-              {item}
-            </a>
-          ))}
-        </div>
-      </nav>
+      <BottomNavigation activeItem="home" />
     </main>
   );
 }
