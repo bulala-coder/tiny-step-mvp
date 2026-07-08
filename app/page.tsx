@@ -1,12 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BottomNavigation } from "./components/bottom-navigation";
 import { PageShell } from "./components/page-shell";
 import { SoftCard } from "./components/soft-card";
+import {
+  deleteTodayLocalHabitLog,
+  getLocalDateString,
+  getLocalHabitLogs,
+  getLocalHabits,
+  saveLocalHabitLog,
+} from "./lib/local-habits";
+import type {
+  LocalHabit,
+  LocalHabitLog,
+  LocalHabitLogStatus,
+} from "./lib/local-habits";
 
-type CheckInStatus = "completed_minimum" | "completed_ideal" | "rest";
+type CheckInStatus = LocalHabitLogStatus;
 
 type Stat = {
   label: string;
@@ -59,10 +71,125 @@ const actions: Action[] = [
   { label: "今天先休息", status: "rest" },
 ];
 
+function isCompletedLog(log: LocalHabitLog) {
+  return (
+    log.status === "completed_minimum" || log.status === "completed_ideal"
+  );
+}
+
+function getPreviousDateString(dateString: string) {
+  const date = new Date(`${dateString}T00:00:00`);
+  date.setDate(date.getDate() - 1);
+
+  return getLocalDateString(date);
+}
+
+function getRecentSevenDates() {
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setDate(date.getDate() + index - 6);
+
+    return getLocalDateString(date);
+  });
+}
+
+function getLocalHabitStreak(logs: LocalHabitLog[]) {
+  let streak = 0;
+  let cursorDate = getLocalDateString();
+
+  while (true) {
+    const log = logs.find((currentLog) => currentLog.logDate === cursorDate);
+
+    if (!log || !isCompletedLog(log)) {
+      return streak;
+    }
+
+    streak += 1;
+    cursorDate = getPreviousDateString(cursorDate);
+  }
+}
+
+function getLocalStats(logs: LocalHabitLog[]): Stat[] {
+  const completedLogs = logs.filter(isCompletedLog);
+  const completedDates = new Set(completedLogs.map((log) => log.logDate));
+  const recentCompletedCount = getRecentSevenDates().filter((dateString) =>
+    completedDates.has(dateString),
+  ).length;
+
+  return [
+    { label: "目前連續", value: `${getLocalHabitStreak(logs)} 天` },
+    { label: "累積完成", value: `${completedLogs.length} 次` },
+    { label: "本週完成率", value: `${recentCompletedCount} / 7` },
+  ];
+}
+
 export default function Home() {
   const [checkInStatus, setCheckInStatus] = useState<CheckInStatus | null>(null);
-  const currentContent = checkInStatus ? statusContent[checkInStatus] : null;
-  const currentStats = currentContent?.stats ?? defaultStats;
+  const [localHabit, setLocalHabit] = useState<LocalHabit | null>(null);
+  const [localHabitLogs, setLocalHabitLogs] = useState<LocalHabitLog[]>([]);
+  const [hasLoadedLocalHabit, setHasLoadedLocalHabit] = useState(false);
+  const todayLocalLog = useMemo(() => {
+    if (!localHabit) {
+      return undefined;
+    }
+
+    const today = getLocalDateString();
+
+    return localHabitLogs.find((log) => log.logDate === today);
+  }, [localHabit, localHabitLogs]);
+  const effectiveStatus = localHabit ? todayLocalLog?.status ?? null : checkInStatus;
+  const currentContent = effectiveStatus ? statusContent[effectiveStatus] : null;
+  const currentStats = localHabit
+    ? getLocalStats(localHabitLogs)
+    : currentContent?.stats ?? defaultStats;
+
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      const firstLocalHabit = getLocalHabits()[0] ?? null;
+
+      setLocalHabit(firstLocalHabit);
+      setLocalHabitLogs(
+        firstLocalHabit ? getLocalHabitLogs(firstLocalHabit.id) : [],
+      );
+      setHasLoadedLocalHabit(true);
+    }, 0);
+
+    return () => window.clearTimeout(timerId);
+  }, []);
+
+  function handleCheckIn(status: CheckInStatus) {
+    if (!localHabit) {
+      setCheckInStatus(status);
+      return;
+    }
+
+    const today = getLocalDateString();
+    const log: LocalHabitLog = {
+      id:
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `${localHabit.id}-${today}`,
+      habitId: localHabit.id,
+      logDate: today,
+      status,
+      createdAt: new Date().toISOString(),
+    };
+
+    if (saveLocalHabitLog(log)) {
+      setLocalHabitLogs(getLocalHabitLogs(localHabit.id));
+    }
+  }
+
+  function handleResetCheckIn() {
+    if (!localHabit) {
+      setCheckInStatus(null);
+      return;
+    }
+
+    if (deleteTodayLocalHabitLog(localHabit.id)) {
+      setLocalHabitLogs(getLocalHabitLogs(localHabit.id));
+    }
+  }
 
   return (
     <>
@@ -73,12 +200,21 @@ export default function Home() {
           <p className="mt-4 max-w-xs text-lg leading-8 text-[#53645A]">
             每天一點點，慢慢變成你想成為的人。
           </p>
-          <Link
-            className="mt-5 inline-flex rounded-full bg-white/70 px-4 py-2 text-sm font-semibold text-[#6C7D70] shadow-[0_8px_22px_rgba(47,62,53,0.06)] transition hover:bg-white hover:text-[#2F3E35]"
-            href="/onboarding"
-          >
-            第一次使用？建立你的第一個微習慣
-          </Link>
+          {localHabit ? (
+            <Link
+              className="mt-5 inline-flex rounded-full bg-white/70 px-4 py-2 text-sm font-semibold text-[#6C7D70] shadow-[0_8px_22px_rgba(47,62,53,0.06)] transition hover:bg-white hover:text-[#2F3E35]"
+              href="/habits"
+            >
+              管理所有習慣
+            </Link>
+          ) : hasLoadedLocalHabit ? (
+            <Link
+              className="mt-5 inline-flex rounded-full bg-white/70 px-4 py-2 text-sm font-semibold text-[#6C7D70] shadow-[0_8px_22px_rgba(47,62,53,0.06)] transition hover:bg-white hover:text-[#2F3E35]"
+              href="/onboarding"
+            >
+              第一次使用？建立你的第一個微習慣
+            </Link>
+          ) : null}
         </header>
 
         <SoftCard aria-labelledby="today-habit" className="p-6">
@@ -88,7 +224,7 @@ export default function Home() {
                 今日一點點
               </p>
               <h2 className="mt-3 text-3xl font-semibold leading-tight">
-                看 1 個日文單字
+                {localHabit?.minimumAction ?? "看 1 個日文單字"}
               </h2>
             </div>
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#EAF3E9] text-2xl">
@@ -97,6 +233,11 @@ export default function Home() {
           </div>
 
           <div className="mt-5 rounded-3xl bg-[#F8F5EF] px-5 py-4 text-base leading-7 text-[#53645A]">
+            {localHabit && todayLocalLog ? (
+              <p className="mb-2 text-sm font-semibold text-[#6C7D70]">
+                今日已記錄
+              </p>
+            ) : null}
             {currentContent ? (
               <div aria-live="polite" className="space-y-1">
                 {currentContent.message.map((line) => (
@@ -104,13 +245,15 @@ export default function Home() {
                 ))}
               </div>
             ) : (
-              <p>我正在成為每天接觸日文的人</p>
+              <p>
+                {localHabit?.identityStatement ?? "我正在成為每天接觸日文的人"}
+              </p>
             )}
           </div>
 
           <div className="mt-6 flex flex-col gap-3">
             {actions.map((action, index) => {
-              const isSelected = checkInStatus === action.status;
+              const isSelected = effectiveStatus === action.status;
 
               return (
                 <button
@@ -125,7 +268,7 @@ export default function Home() {
                       : "bg-[#EEF4EC] text-[#2F3E35]",
                   ].join(" ")}
                   key={action.status}
-                  onClick={() => setCheckInStatus(action.status)}
+                  onClick={() => handleCheckIn(action.status)}
                   type="button"
                 >
                   {action.label}
@@ -134,10 +277,10 @@ export default function Home() {
             })}
           </div>
 
-          {checkInStatus ? (
+          {effectiveStatus ? (
             <button
               className="mx-auto mt-5 block rounded-full px-4 py-2 text-sm font-semibold text-[#6C7D70] underline-offset-4 transition hover:text-[#2F3E35] hover:underline"
-              onClick={() => setCheckInStatus(null)}
+              onClick={handleResetCheckIn}
               type="button"
             >
               重新選擇

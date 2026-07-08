@@ -173,6 +173,19 @@ export function deleteLocalHabitLogsByHabitId(habitId: string) {
   return updateLocalHabitLogs(nextLogs);
 }
 
+export function deleteTodayLocalHabitLog(habitId: string) {
+  if (!canUseLocalStorage()) {
+    return false;
+  }
+
+  const today = getLocalDateString();
+  const nextLogs = getLocalHabitLogs().filter(
+    (log) => log.habitId !== habitId || log.logDate !== today,
+  );
+
+  return updateLocalHabitLogs(nextLogs);
+}
+
 export function saveLocalHabit(habit: LocalHabit) {
   if (!canUseLocalStorage()) {
     return false;
