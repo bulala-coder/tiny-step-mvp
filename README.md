@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 一點點｜TinyStep MVP
 
-## Getting Started
+## 產品說明
 
-First, run the development server:
+一點點是一個 AI 微習慣養成 App，幫助使用者每天完成小到不會失敗的行動，慢慢變成想成為的人。
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 核心理念
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- 每天一點點
+- 小到不會失敗
+- 低能量日也能成功
+- 中斷後可以回來
+- 習慣連結身份認同
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 目前完成頁面
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `/` 首頁：今日微習慣與打卡
+- `/habits` 習慣列表
+- `/habits/new` 建立微習慣
+- `/habits/[habitId]` 習慣詳情
+- `/coach` AI 教練 prototype
+- `/growth` 成長頁
 
-## Learn More
+## 技術堆疊
 
-To learn more about Next.js, take a look at the following resources:
+- Next.js
+- TypeScript
+- Tailwind CSS
+- React `useState`
+- 靜態前端 prototype，目前尚未接 Supabase 與 AI API
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 本機啟動方式
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. `cd ~/Documents/projects/tiny-step-mvp`
+2. `npm install`
+3. `npm run dev`
+4. 打開 [http://localhost:3000](http://localhost:3000)
 
-## Deploy on Vercel
+如果 `3000` 被佔用，Next.js 會自動改用 `3001`、`3002` 等其他 port。
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 常用指令
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev`
+- `npm run lint`
+- `npm run build`
+
+## 目前資料狀態
+
+目前使用 `app/lib/habits.ts` 中的 `demoHabits` 假資料。
+
+尚未接後端資料庫。
+
+## 下一步開發計畫
+
+1. 整理 UI component
+2. 加入 Supabase schema
+3. 加入登入
+4. 將 `demoHabits` 改成讀取 Supabase
+5. 加入真正的打卡資料儲存
+6. 加入 AI Coach API
