@@ -11,6 +11,7 @@ export type LocalHabit = {
   idealAction: string;
   reminderTime: string;
   createdAt: string;
+  updatedAt?: string;
 };
 
 export type LocalHabitLogStatus =
@@ -67,7 +68,8 @@ function isLocalHabit(habit: unknown): habit is LocalHabit {
     typeof habit.minimumAction === "string" &&
     typeof habit.idealAction === "string" &&
     typeof habit.reminderTime === "string" &&
-    typeof habit.createdAt === "string"
+    typeof habit.createdAt === "string" &&
+    (!("updatedAt" in habit) || typeof habit.updatedAt === "string")
   );
 }
 
@@ -264,6 +266,39 @@ export function updateLocalHabits(habits: LocalHabit[]) {
   } catch {
     return false;
   }
+}
+
+export function updateLocalHabit(
+  id: string,
+  updates: Partial<Omit<LocalHabit, "id" | "createdAt">>,
+) {
+  if (!canUseLocalStorage()) {
+    return null;
+  }
+
+  const currentHabits = getLocalHabits();
+  const habitToUpdate = currentHabits.find((habit) => habit.id === id);
+
+  if (!habitToUpdate) {
+    return null;
+  }
+
+  const updatedHabit: LocalHabit = {
+    ...habitToUpdate,
+    ...updates,
+    id: habitToUpdate.id,
+    createdAt: habitToUpdate.createdAt,
+    updatedAt: new Date().toISOString(),
+  };
+  const nextHabits = currentHabits.map((habit) =>
+    habit.id === id ? updatedHabit : habit,
+  );
+
+  if (!updateLocalHabits(nextHabits)) {
+    return null;
+  }
+
+  return updatedHabit;
 }
 
 export function deleteLocalHabit(id: string) {

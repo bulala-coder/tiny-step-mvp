@@ -142,6 +142,9 @@ export default function Home() {
   const currentStats = localHabit
     ? getLocalStats(localHabitLogs)
     : currentContent?.stats ?? defaultStats;
+  const todayReminderText = localHabit
+    ? localHabit.reminderTime || "尚未設定"
+    : "21:30";
 
   useEffect(() => {
     const timerId = window.setTimeout(() => {
@@ -266,6 +269,10 @@ export default function Home() {
               </p>
             )}
           </div>
+
+          <p className="mt-4 rounded-3xl border border-[#E9E2D7] px-5 py-3 text-sm font-semibold text-[#6C7D70]">
+            今日提醒：{todayReminderText}
+          </p>
 
           <div className="mt-6 flex flex-col gap-3">
             {actions.map((action, index) => {

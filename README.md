@@ -115,6 +115,16 @@ Schema 檔案位置：`supabase/schema.sql`
 
 可以透過手機瀏覽器將「一點點」加入主畫面，作為手機 Web App 雛形使用。目前尚未加入 service worker，因此不保證完整離線使用。
 
+## 每日提醒 UI prototype
+
+本地習慣可以設定 `reminderTime`：
+
+- 首頁會顯示今日提醒時間
+- 本地習慣詳情頁可以修改提醒時間
+- 更新後會寫回 `localStorage`
+
+目前尚未啟用 browser notification、push notification 或 service worker；提醒時間只是 UI 顯示，避免在 local-first prototype 階段過早處理通知權限與離線推播。
+
 ## 下一步開發計畫
 
 1. 整理 UI component

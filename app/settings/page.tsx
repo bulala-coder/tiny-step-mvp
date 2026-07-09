@@ -197,6 +197,24 @@ export default function SettingsPage() {
         </div>
       </SoftCard>
 
+      <SoftCard
+        aria-labelledby="reminder-feature-heading"
+        className="p-6 shadow-[0_18px_55px_rgba(47,62,53,0.1)]"
+      >
+        <p
+          id="reminder-feature-heading"
+          className="text-sm font-semibold text-[#8FB996]"
+        >
+          提醒功能
+        </p>
+        <div className="mt-4 rounded-3xl bg-[#F8F5EF] px-5 py-4 text-base leading-7 text-[#53645A]">
+          <p>目前可以為每個本地習慣設定提醒時間。</p>
+          <p className="mt-2">
+            這個版本只顯示提醒時間，尚未啟用系統推播通知。
+          </p>
+        </div>
+      </SoftCard>
+
       <Link
         className="flex min-h-12 items-center justify-center rounded-full bg-[#EEF4EC] px-5 text-base font-semibold text-[#2F3E35] transition hover:bg-[#E4EFE2]"
         href="/"

@@ -13,6 +13,7 @@ import {
   getLocalHabitLogs,
   getLocalHabits,
   saveLocalHabitLog,
+  updateLocalHabit,
 } from "../../lib/local-habits";
 import type { WeekLogStatus } from "../../lib/habits";
 import type {
@@ -165,6 +166,8 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
   const demoHabit = getHabitById(habitId);
   const [localHabit, setLocalHabit] = useState<DetailHabit | null>(null);
   const [checkInFeedback, setCheckInFeedback] = useState<string[] | null>(null);
+  const [reminderTimeInput, setReminderTimeInput] = useState("");
+  const [reminderMessage, setReminderMessage] = useState<string | null>(null);
   const [hasCheckedLocalHabits, setHasCheckedLocalHabits] = useState(
     Boolean(demoHabit),
   );
@@ -181,6 +184,7 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
       setLocalHabit(
         matchedHabit ? getLocalDetailHabit(matchedHabit, matchedLogs) : null,
       );
+      setReminderTimeInput(matchedHabit?.reminderTime ?? "");
       setHasCheckedLocalHabits(true);
     }, 0);
 
@@ -293,6 +297,24 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
     }
   }
 
+  function handleSaveReminderTime() {
+    if (!habit?.id || !habit.isLocal) {
+      return;
+    }
+
+    const updatedHabit = updateLocalHabit(habit.id, {
+      reminderTime: reminderTimeInput,
+    });
+
+    if (!updatedHabit) {
+      setReminderMessage("提醒時間更新失敗，請稍後再試。");
+      return;
+    }
+
+    setLocalHabit(getLocalDetailHabit(updatedHabit, getLocalHabitLogs(habit.id)));
+    setReminderMessage("提醒時間已更新。");
+  }
+
   return (
     <>
       <PageShell>
@@ -328,13 +350,51 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
             <p className="text-sm font-semibold text-[#7A8B80]">理想版本</p>
             <p className="mt-2 text-xl font-semibold">{habit.idealAction}</p>
           </SoftCard>
-          {habit.reminderTime ? (
+          {!habit.isLocal && habit.reminderTime ? (
             <SoftCard className="rounded-[1.75rem] p-5 shadow-[0_12px_36px_rgba(47,62,53,0.08)]">
               <p className="text-sm font-semibold text-[#7A8B80]">提醒時間</p>
               <p className="mt-2 text-xl font-semibold">{habit.reminderTime}</p>
             </SoftCard>
           ) : null}
         </section>
+
+        {habit.isLocal ? (
+          <SoftCard className="p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]">
+            <h2 className="text-xl font-semibold">提醒時間</h2>
+            <p className="mt-2 text-base leading-7 text-[#53645A]">
+              目前提醒時間：{habit.reminderTime || "尚未設定"}
+            </p>
+            <label className="mt-4 flex flex-col gap-2">
+              <span className="text-sm font-semibold text-[#7A8B80]">
+                修改提醒時間
+              </span>
+              <input
+                className="min-h-12 rounded-3xl border border-[#E9E2D7] bg-[#F8F5EF] px-4 text-base outline-none transition focus:border-[#8FB996] focus:bg-white"
+                onChange={(event) => {
+                  setReminderTimeInput(event.target.value);
+                  setReminderMessage(null);
+                }}
+                type="time"
+                value={reminderTimeInput}
+              />
+            </label>
+            <button
+              className="mt-4 min-h-12 w-full rounded-full bg-[#EEF4EC] px-5 text-base font-semibold text-[#2F3E35] transition hover:bg-[#E4EFE2]"
+              onClick={handleSaveReminderTime}
+              type="button"
+            >
+              儲存提醒時間
+            </button>
+            {reminderMessage ? (
+              <p
+                aria-live="polite"
+                className="mt-4 rounded-3xl bg-[#F8F5EF] px-4 py-3 text-base leading-7 text-[#53645A]"
+              >
+                {reminderMessage}
+              </p>
+            ) : null}
+          </SoftCard>
+        ) : null}
 
         <section aria-label="習慣統計" className="grid grid-cols-3 gap-3">
           {stats.map((stat) => (
