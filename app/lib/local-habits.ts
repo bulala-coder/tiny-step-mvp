@@ -27,6 +27,13 @@ export type LocalHabitLog = {
   createdAt: string;
 };
 
+export type LocalBackup = {
+  version: string;
+  exportedAt: string;
+  habits: LocalHabit[];
+  logs: LocalHabitLog[];
+};
+
 function canUseLocalStorage() {
   return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
 }
@@ -36,6 +43,66 @@ function isLocalHabitLogStatus(status: unknown): status is LocalHabitLogStatus {
     status === "completed_minimum" ||
     status === "completed_ideal" ||
     status === "rest"
+  );
+}
+
+function isLocalHabit(habit: unknown): habit is LocalHabit {
+  return (
+    typeof habit === "object" &&
+    habit !== null &&
+    "id" in habit &&
+    "title" in habit &&
+    "category" in habit &&
+    "categoryLabel" in habit &&
+    "identityStatement" in habit &&
+    "minimumAction" in habit &&
+    "idealAction" in habit &&
+    "reminderTime" in habit &&
+    "createdAt" in habit &&
+    typeof habit.id === "string" &&
+    typeof habit.title === "string" &&
+    typeof habit.category === "string" &&
+    typeof habit.categoryLabel === "string" &&
+    typeof habit.identityStatement === "string" &&
+    typeof habit.minimumAction === "string" &&
+    typeof habit.idealAction === "string" &&
+    typeof habit.reminderTime === "string" &&
+    typeof habit.createdAt === "string"
+  );
+}
+
+function isLocalHabitLog(log: unknown): log is LocalHabitLog {
+  return (
+    typeof log === "object" &&
+    log !== null &&
+    "id" in log &&
+    "habitId" in log &&
+    "logDate" in log &&
+    "status" in log &&
+    "createdAt" in log &&
+    typeof log.id === "string" &&
+    typeof log.habitId === "string" &&
+    typeof log.logDate === "string" &&
+    isLocalHabitLogStatus(log.status) &&
+    (!("note" in log) || typeof log.note === "string") &&
+    typeof log.createdAt === "string"
+  );
+}
+
+function isLocalBackup(backup: unknown): backup is LocalBackup {
+  return (
+    typeof backup === "object" &&
+    backup !== null &&
+    "version" in backup &&
+    "exportedAt" in backup &&
+    "habits" in backup &&
+    "logs" in backup &&
+    typeof backup.version === "string" &&
+    typeof backup.exportedAt === "string" &&
+    Array.isArray(backup.habits) &&
+    Array.isArray(backup.logs) &&
+    backup.habits.every(isLocalHabit) &&
+    backup.logs.every(isLocalHabitLog)
   );
 }
 
@@ -65,19 +132,7 @@ export function getLocalHabits(): LocalHabit[] {
       return [];
     }
 
-    return parsedHabits.filter((habit): habit is LocalHabit => {
-      return (
-        typeof habit?.id === "string" &&
-        typeof habit?.title === "string" &&
-        typeof habit?.category === "string" &&
-        typeof habit?.categoryLabel === "string" &&
-        typeof habit?.identityStatement === "string" &&
-        typeof habit?.minimumAction === "string" &&
-        typeof habit?.idealAction === "string" &&
-        typeof habit?.reminderTime === "string" &&
-        typeof habit?.createdAt === "string"
-      );
-    });
+    return parsedHabits.filter(isLocalHabit);
   } catch {
     return [];
   }
@@ -103,16 +158,7 @@ export function getLocalHabitLogs(habitId?: string): LocalHabitLog[] {
       return [];
     }
 
-    const validLogs = parsedLogs.filter((log): log is LocalHabitLog => {
-      return (
-        typeof log?.id === "string" &&
-        typeof log?.habitId === "string" &&
-        typeof log?.logDate === "string" &&
-        isLocalHabitLogStatus(log?.status) &&
-        (typeof log?.note === "undefined" || typeof log?.note === "string") &&
-        typeof log?.createdAt === "string"
-      );
-    });
+    const validLogs = parsedLogs.filter(isLocalHabitLog);
 
     if (!habitId) {
       return validLogs;
@@ -247,4 +293,32 @@ export function clearLocalHabits() {
   } catch {
     return false;
   }
+}
+
+export function exportLocalBackup(): LocalBackup {
+  return {
+    version: "tiny-step-local-backup-v1",
+    exportedAt: new Date().toISOString(),
+    habits: getLocalHabits(),
+    logs: getLocalHabitLogs(),
+  };
+}
+
+export function importLocalBackup(backup: unknown) {
+  if (!isLocalBackup(backup)) {
+    throw new Error("備份檔案格式不正確。");
+  }
+
+  const didUpdateHabits = updateLocalHabits(backup.habits);
+  const didUpdateLogs = updateLocalHabitLogs(backup.logs);
+
+  if (!didUpdateHabits || !didUpdateLogs) {
+    throw new Error("無法寫入本地資料，請確認瀏覽器允許 localStorage。");
+  }
+
+  return true;
+}
+
+export function clearAllLocalData() {
+  return clearLocalHabits();
 }

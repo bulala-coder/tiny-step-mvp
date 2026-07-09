@@ -94,6 +94,16 @@ Schema 檔案位置：`supabase/schema.sql`
 
 目前 App 還未正式讀寫 Supabase，localStorage 仍是主要 prototype 儲存。之後會再把登入、habits、habit logs 與 growth stats 逐步接到 Supabase。
 
+## v1.1-local+ 本地備份
+
+可以在 `/settings` 管理本地資料備份：
+
+- 匯出 `localStorage` 中的本地 habits 與 logs 成 JSON 檔
+- 匯入先前匯出的備份 JSON，還原本地 habits 與 logs
+- 清除本地 habits 與 logs
+
+這仍不是雲端同步。換裝置或換瀏覽器時，需要手動匯出備份，再到新環境匯入。
+
 ## 下一步開發計畫
 
 1. 整理 UI component
