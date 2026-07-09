@@ -161,6 +161,17 @@ Schema 檔案位置：`supabase/schema.sql`
 
 本週回顧只統計 `localStorage` 中的本地習慣與 logs，內建 demo habits 不會納入。
 
+## 本地 Coach prototype
+
+`/coach` 目前是本地規則教練 prototype：
+
+- 讀取 `localStorage` 中的本地習慣與 logs
+- 顯示今日習慣總數、已記錄、已完成、休息與未記錄數
+- 依今日狀態產生 deterministic rules 建議
+- 情境按鈕會結合目前本地狀態，提示下一個最低版本或引導查看本週回顧
+
+目前尚未接 AI API，也不會把資料送到外部服務。
+
 ## 下一步開發計畫
 
 1. 整理 UI component
