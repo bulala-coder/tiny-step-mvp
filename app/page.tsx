@@ -201,19 +201,35 @@ export default function Home() {
             每天一點點，慢慢變成你想成為的人。
           </p>
           {localHabit ? (
-            <Link
-              className="mt-5 inline-flex rounded-full bg-white/70 px-4 py-2 text-sm font-semibold text-[#6C7D70] shadow-[0_8px_22px_rgba(47,62,53,0.06)] transition hover:bg-white hover:text-[#2F3E35]"
-              href="/habits"
-            >
-              管理所有習慣
-            </Link>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Link
+                className="inline-flex rounded-full bg-white/70 px-4 py-2 text-sm font-semibold text-[#6C7D70] shadow-[0_8px_22px_rgba(47,62,53,0.06)] transition hover:bg-white hover:text-[#2F3E35]"
+                href="/habits"
+              >
+                管理所有習慣
+              </Link>
+              <Link
+                className="inline-flex rounded-full bg-white/50 px-4 py-2 text-sm font-semibold text-[#7A8B80] transition hover:bg-white hover:text-[#2F3E35]"
+                href="/settings"
+              >
+                設定
+              </Link>
+            </div>
           ) : hasLoadedLocalHabit ? (
-            <Link
-              className="mt-5 inline-flex rounded-full bg-white/70 px-4 py-2 text-sm font-semibold text-[#6C7D70] shadow-[0_8px_22px_rgba(47,62,53,0.06)] transition hover:bg-white hover:text-[#2F3E35]"
-              href="/onboarding"
-            >
-              第一次使用？建立你的第一個微習慣
-            </Link>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Link
+                className="inline-flex rounded-full bg-white/70 px-4 py-2 text-sm font-semibold text-[#6C7D70] shadow-[0_8px_22px_rgba(47,62,53,0.06)] transition hover:bg-white hover:text-[#2F3E35]"
+                href="/onboarding"
+              >
+                第一次使用？建立你的第一個微習慣
+              </Link>
+              <Link
+                className="inline-flex rounded-full bg-white/50 px-4 py-2 text-sm font-semibold text-[#7A8B80] transition hover:bg-white hover:text-[#2F3E35]"
+                href="/settings"
+              >
+                設定
+              </Link>
+            </div>
           ) : null}
         </header>
 

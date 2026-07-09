@@ -31,6 +31,7 @@
 - Tailwind CSS
 - React `useState`
 - localStorage 本地暫存
+- Supabase JS client
 - local-first 前端 prototype，目前尚未接 Supabase 與 AI API
 
 ## 本機啟動方式
@@ -77,6 +78,21 @@ Schema 檔案位置：`supabase/schema.sql`
 之後建立 Supabase 專案後，可以先將此 SQL 貼到 Supabase SQL Editor 執行。
 
 目前 `updated_at` 欄位尚未加入自動更新 trigger，之後接資料寫入時再視需求補上。
+
+## Supabase 連線準備
+
+目前已加入官方套件 `@supabase/supabase-js`，並建立瀏覽器端 client helper：`app/lib/supabase.ts`。
+
+設定方式：
+
+1. 複製 `.env.example` 成 `.env.local`
+2. 到 Supabase 專案取得 Project URL 與 anon public key
+3. 在 `.env.local` 填入：
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+4. 打開 `/settings` 可以查看環境變數是否已設定
+
+目前 App 還未正式讀寫 Supabase，localStorage 仍是主要 prototype 儲存。之後會再把登入、habits、habit logs 與 growth stats 逐步接到 Supabase。
 
 ## 下一步開發計畫
 
