@@ -13,6 +13,7 @@ import type { LocalHabit } from "../../lib/local-habits";
 type HabitForm = {
   name: string;
   category: string;
+  categoryLabel: string;
   minimumVersion: string;
   idealVersion: string;
   identity: string;
@@ -20,23 +21,24 @@ type HabitForm = {
 };
 
 const categories = [
-  "學習",
-  "運動",
-  "健康",
-  "睡眠",
-  "情緒",
-  "工作",
-  "財務",
-  "生活秩序",
-  "專業能力",
-];
+  { value: "learning", label: "學習" },
+  { value: "exercise", label: "運動" },
+  { value: "health", label: "健康" },
+  { value: "sleep", label: "睡眠" },
+  { value: "emotion", label: "情緒" },
+  { value: "work", label: "工作" },
+  { value: "finance", label: "財務" },
+  { value: "order", label: "生活秩序" },
+  { value: "skill", label: "專業能力" },
+] as const;
 
 const initialForm: HabitForm = {
-  name: "每天看 1 個日文單字",
-  category: "學習",
-  minimumVersion: "看 1 個日文單字",
-  idealVersion: "背 3 個單字，並造 1 句",
-  identity: "我正在成為每天接觸日文的人",
+  name: "",
+  category: "learning",
+  categoryLabel: "學習",
+  minimumVersion: "",
+  idealVersion: "",
+  identity: "",
   reminderTime: "21:30",
 };
 
@@ -44,26 +46,53 @@ export default function NewHabitPage() {
   const [form, setForm] = useState<HabitForm>(initialForm);
   const [isCreated, setIsCreated] = useState(false);
   const [createdHabit, setCreatedHabit] = useState<LocalHabit | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   function updateField(field: keyof HabitForm, value: string) {
     setForm((currentForm) => ({ ...currentForm, [field]: value }));
     setIsCreated(false);
     setCreatedHabit(null);
+    setFormError(null);
+  }
+
+  function updateCategory(category: string) {
+    const selectedCategory = categories.find((item) => item.value === category);
+
+    setForm((currentForm) => ({
+      ...currentForm,
+      category,
+      categoryLabel: selectedCategory?.label ?? "學習",
+    }));
+    setIsCreated(false);
+    setCreatedHabit(null);
+    setFormError(null);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const name = form.name.trim();
+    const minimumVersion = form.minimumVersion.trim();
+    const idealVersion = form.idealVersion.trim();
+    const identity = form.identity.trim();
+
+    if (!name || !minimumVersion) {
+      setFormError("請至少填寫習慣名稱與最低版本。");
+      setIsCreated(false);
+      setCreatedHabit(null);
+      return;
+    }
+
     const localHabit: LocalHabit = {
       id:
         typeof crypto !== "undefined" && "randomUUID" in crypto
           ? crypto.randomUUID()
-          : `local-${Date.now()}`,
-      title: form.name,
+          : `local-${name.replace(/\s+/g, "-")}-${minimumVersion.replace(/\s+/g, "-")}`,
+      title: name,
       category: form.category,
-      categoryLabel: form.category,
-      identityStatement: form.identity,
-      minimumAction: form.minimumVersion,
-      idealAction: form.idealVersion,
+      categoryLabel: form.categoryLabel,
+      identityStatement: identity,
+      minimumAction: minimumVersion,
+      idealAction: idealVersion,
       reminderTime: form.reminderTime,
       createdAt: new Date().toISOString(),
     };
@@ -106,6 +135,7 @@ export default function NewHabitPage() {
               <input
                 className="min-h-12 rounded-3xl border border-[#E9E2D7] bg-[#F8F5EF] px-4 text-base outline-none transition focus:border-[#8FB996] focus:bg-white"
                 onChange={(event) => updateField("name", event.target.value)}
+                placeholder="例如：每天看 1 個日文單字"
                 type="text"
                 value={form.name}
               />
@@ -117,7 +147,7 @@ export default function NewHabitPage() {
               </legend>
               <div className="mt-3 flex flex-wrap gap-2">
                 {categories.map((category) => {
-                  const isSelected = form.category === category;
+                  const isSelected = form.category === category.value;
 
                   return (
                     <button
@@ -128,11 +158,11 @@ export default function NewHabitPage() {
                           ? "bg-[#8FB996] text-white shadow-[0_8px_18px_rgba(143,185,150,0.3)]"
                           : "bg-[#EEF4EC] text-[#2F3E35] hover:bg-[#E4EFE2]",
                       ].join(" ")}
-                      key={category}
-                      onClick={() => updateField("category", category)}
+                      key={category.value}
+                      onClick={() => updateCategory(category.value)}
                       type="button"
                     >
-                      {category}
+                      {category.label}
                     </button>
                   );
                 })}
@@ -148,6 +178,7 @@ export default function NewHabitPage() {
                 onChange={(event) =>
                   updateField("minimumVersion", event.target.value)
                 }
+                placeholder="例如：看 1 個單字"
                 type="text"
                 value={form.minimumVersion}
               />
@@ -162,6 +193,7 @@ export default function NewHabitPage() {
                 onChange={(event) =>
                   updateField("idealVersion", event.target.value)
                 }
+                placeholder="例如：背 3 個單字，並造 1 句"
                 type="text"
                 value={form.idealVersion}
               />
@@ -174,6 +206,7 @@ export default function NewHabitPage() {
               <textarea
                 className="min-h-24 resize-none rounded-3xl border border-[#E9E2D7] bg-[#F8F5EF] px-4 py-3 text-base leading-7 outline-none transition focus:border-[#8FB996] focus:bg-white"
                 onChange={(event) => updateField("identity", event.target.value)}
+                placeholder="例如：我正在成為每天接觸日文的人"
                 value={form.identity}
               />
             </label>
@@ -195,6 +228,15 @@ export default function NewHabitPage() {
             <PrimaryButton type="submit">
               建立我的一點點
             </PrimaryButton>
+
+            {formError ? (
+              <p
+                aria-live="polite"
+                className="rounded-3xl bg-[#FFF8F0] px-4 py-3 text-base leading-7 text-[#7A5C58]"
+              >
+                {formError}
+              </p>
+            ) : null}
           </div>
         </form>
 
@@ -210,11 +252,7 @@ export default function NewHabitPage() {
               今天的一點點：{createdHabit?.minimumAction ?? form.minimumVersion}
             </p>
             <p className="mt-3 rounded-3xl bg-[#F8F5EF] px-5 py-4 text-base leading-7 text-[#53645A]">
-              你正在成為：
-              {(createdHabit?.identityStatement ?? form.identity).replace(
-                /^我正在成為/,
-                "",
-              )}
+              身份句：{createdHabit?.identityStatement || "尚未填寫"}
             </p>
           </SoftCard>
         ) : null}
