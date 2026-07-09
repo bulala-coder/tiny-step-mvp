@@ -66,6 +66,7 @@ export default function SettingsPage() {
         tone: "error",
         text: "匯入失敗，請確認檔案格式是否正確。",
       });
+      event.target.value = "";
     }
   }
 

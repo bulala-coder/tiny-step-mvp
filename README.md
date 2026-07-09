@@ -1,10 +1,10 @@
-# 一點點｜TinyStep MVP v1.0-local
+# 一點點｜TinyStep MVP v1.1-local+ stable candidate
 
 ## 產品說明
 
 一點點是一個 AI 微習慣養成 App，幫助使用者每天完成小到不會失敗的行動，慢慢變成想成為的人。
 
-目前版本是 local-first prototype：主要互動已可在瀏覽器本機完成，資料暫存在 `localStorage`，尚未連接 Supabase、登入系統或 AI API。
+目前版本是 v1.1-local+ stable candidate：主要互動已可在瀏覽器本機完成，資料暫存在 `localStorage`。Supabase client 已準備但暫不啟用，尚未連接登入系統、AI API 或真正推播通知。
 
 ## 核心理念
 
@@ -21,9 +21,24 @@
 - `/habits` 習慣列表
 - `/habits/new` 建立微習慣
 - `/habits/[habitId]` 習慣詳情
-- `/coach` AI 教練 prototype
+- `/coach` 本地規則教練 prototype
 - `/growth` 成長頁
 - `/weekly` 本週回顧
+- `/settings` 設定、本地備份與 Supabase 狀態
+
+## 目前功能列表
+
+- 新手引導可建立第一個本地習慣
+- 本地習慣可建立、編輯、刪除
+- 本地習慣可設定提醒時間 UI
+- 首頁顯示所有本地習慣的今日任務列表
+- 首頁與習慣詳情頁都可打卡，並可覆蓋同一天狀態
+- 刪除本地習慣時會一併刪除該習慣 logs
+- `/growth` 會依本地 logs 顯示能力值與稱號
+- `/weekly` 會顯示最近 7 天回顧
+- `/coach` 會依本地狀態產生 deterministic rules 建議
+- `/settings` 可匯出、匯入、清除本地資料
+- PWA manifest 與 icon 已完成，可加入手機主畫面
 
 ## 技術堆疊
 
@@ -70,6 +85,8 @@
 
 `localStorage` 是本機 prototype 暫存：換瀏覽器、清除網站資料、使用無痕模式或換裝置時，資料不會同步，也可能消失。
 
+本地資料可在 `/settings` 匯出成 JSON 備份，再於同一台或另一台裝置手動匯入。這不是雲端同步，只是 local-first prototype 的備份方式。
+
 ## Supabase Schema
 
 Schema 檔案位置：`supabase/schema.sql`
@@ -93,7 +110,7 @@ Schema 檔案位置：`supabase/schema.sql`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 4. 打開 `/settings` 可以查看環境變數是否已設定
 
-目前 App 還未正式讀寫 Supabase，localStorage 仍是主要 prototype 儲存。之後會再把登入、habits、habit logs 與 growth stats 逐步接到 Supabase。
+目前因為 localStorage 已足夠支撐 v1.1-local+ prototype，Supabase 先暫停啟用；App 還未正式讀寫 Supabase，localStorage 仍是主要 prototype 儲存。之後會再把登入、habits、habit logs 與 growth stats 逐步接到 Supabase。
 
 ## v1.1-local+ 本地備份
 
@@ -171,6 +188,14 @@ Schema 檔案位置：`supabase/schema.sql`
 - 情境按鈕會結合目前本地狀態，提示下一個最低版本或引導查看本週回顧
 
 目前尚未接 AI API，也不會把資料送到外部服務。
+
+## 尚未完成
+
+- 尚未接 Supabase 資料庫讀寫
+- 尚未加入登入與跨裝置同步
+- 尚未接 AI API
+- 尚未加入真正 browser notification、push notification 或 service worker
+- PWA 目前只有 manifest 與 icon，不保證完整離線使用
 
 ## 下一步開發計畫
 
