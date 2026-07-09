@@ -104,6 +104,17 @@ Schema 檔案位置：`supabase/schema.sql`
 
 這仍不是雲端同步。換裝置或換瀏覽器時，需要手動匯出備份，再到新環境匯入。
 
+## PWA 安裝準備
+
+目前已加入基本 PWA 設定：
+
+- `app/manifest.ts`
+- `public/icon-192.png`
+- `public/icon-512.png`
+- App metadata 與手機 theme color
+
+可以透過手機瀏覽器將「一點點」加入主畫面，作為手機 Web App 雛形使用。目前尚未加入 service worker，因此不保證完整離線使用。
+
 ## 下一步開發計畫
 
 1. 整理 UI component

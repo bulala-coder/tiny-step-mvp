@@ -177,6 +177,26 @@ export default function SettingsPage() {
         ) : null}
       </SoftCard>
 
+      <SoftCard
+        aria-labelledby="mobile-install-heading"
+        className="p-6 shadow-[0_18px_55px_rgba(47,62,53,0.1)]"
+      >
+        <p
+          id="mobile-install-heading"
+          className="text-sm font-semibold text-[#8FB996]"
+        >
+          手機安裝
+        </p>
+        <div className="mt-4 rounded-3xl bg-[#F8F5EF] px-5 py-4 text-base leading-7 text-[#53645A]">
+          <p>
+            你可以用手機瀏覽器打開這個網站，將「一點點」加入主畫面，像 App 一樣使用。
+          </p>
+          <p className="mt-2">
+            目前是 PWA 基礎設定，離線能力尚未完成。
+          </p>
+        </div>
+      </SoftCard>
+
       <Link
         className="flex min-h-12 items-center justify-center rounded-full bg-[#EEF4EC] px-5 text-base font-semibold text-[#2F3E35] transition hover:bg-[#E4EFE2]"
         href="/"
