@@ -29,6 +29,7 @@ type HabitDetailClientProps = {
 type DetailHabit = {
   id?: string;
   title: string;
+  category?: string;
   categoryLabel: string;
   identityStatement: string;
   minimumAction: string;
@@ -45,8 +46,39 @@ type DetailHabit = {
   isLocal: boolean;
 };
 
+type EditHabitForm = {
+  title: string;
+  category: string;
+  categoryLabel: string;
+  minimumAction: string;
+  idealAction: string;
+  identityStatement: string;
+};
+
 const deleteConfirmMessage =
   "確定要刪除這個本地習慣嗎？這只會刪除目前瀏覽器中的暫存資料。";
+
+const habitCategoryOptions = [
+  { category: "learning", categoryLabel: "學習" },
+  { category: "exercise", categoryLabel: "運動" },
+  { category: "health", categoryLabel: "健康" },
+  { category: "sleep", categoryLabel: "睡眠" },
+  { category: "emotion", categoryLabel: "情緒" },
+  { category: "work", categoryLabel: "工作" },
+  { category: "finance", categoryLabel: "財務" },
+  { category: "order", categoryLabel: "生活秩序" },
+  { category: "skill", categoryLabel: "專業能力" },
+  { category: "other", categoryLabel: "其他" },
+] as const;
+
+const emptyEditForm: EditHabitForm = {
+  title: "",
+  category: "learning",
+  categoryLabel: "學習",
+  minimumAction: "",
+  idealAction: "",
+  identityStatement: "",
+};
 
 const weekDayLabels = ["日", "一", "二", "三", "四", "五", "六"];
 
@@ -144,6 +176,7 @@ function getLocalDetailHabit(habit: LocalHabit, logs: LocalHabitLog[]): DetailHa
   return {
     id: habit.id,
     title: habit.title,
+    category: habit.category,
     categoryLabel: habit.categoryLabel,
     identityStatement: habit.identityStatement,
     minimumAction: habit.minimumAction,
@@ -161,6 +194,17 @@ function getLocalDetailHabit(habit: LocalHabit, logs: LocalHabitLog[]): DetailHa
   };
 }
 
+function getEditFormFromLocalHabit(habit: LocalHabit): EditHabitForm {
+  return {
+    title: habit.title,
+    category: habit.category,
+    categoryLabel: habit.categoryLabel,
+    minimumAction: habit.minimumAction,
+    idealAction: habit.idealAction,
+    identityStatement: habit.identityStatement,
+  };
+}
+
 export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
   const router = useRouter();
   const demoHabit = getHabitById(habitId);
@@ -168,6 +212,11 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
   const [checkInFeedback, setCheckInFeedback] = useState<string[] | null>(null);
   const [reminderTimeInput, setReminderTimeInput] = useState("");
   const [reminderMessage, setReminderMessage] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState<EditHabitForm>(emptyEditForm);
+  const [editMessage, setEditMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
   const [hasCheckedLocalHabits, setHasCheckedLocalHabits] = useState(
     Boolean(demoHabit),
   );
@@ -185,6 +234,9 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
         matchedHabit ? getLocalDetailHabit(matchedHabit, matchedLogs) : null,
       );
       setReminderTimeInput(matchedHabit?.reminderTime ?? "");
+      setEditForm(
+        matchedHabit ? getEditFormFromLocalHabit(matchedHabit) : emptyEditForm,
+      );
       setHasCheckedLocalHabits(true);
     }, 0);
 
@@ -195,6 +247,7 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
     if (demoHabit) {
       return {
         title: demoHabit.title,
+        category: demoHabit.category,
         categoryLabel: demoHabit.categoryLabel,
         identityStatement: demoHabit.identityStatement,
         minimumAction: demoHabit.minimumAction,
@@ -315,6 +368,71 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
     setReminderMessage("提醒時間已更新。");
   }
 
+  function handleEditFieldChange(
+    field: keyof EditHabitForm,
+    value: string,
+  ) {
+    setEditForm((currentForm) => ({
+      ...currentForm,
+      [field]: value,
+    }));
+    setEditMessage(null);
+  }
+
+  function handleCategoryChange(category: string) {
+    const matchedCategory = habitCategoryOptions.find(
+      (option) => option.category === category,
+    );
+
+    setEditForm((currentForm) => ({
+      ...currentForm,
+      category,
+      categoryLabel: matchedCategory?.categoryLabel ?? "其他",
+    }));
+    setEditMessage(null);
+  }
+
+  function handleSaveHabitSettings() {
+    if (!habit?.id || !habit.isLocal) {
+      return;
+    }
+
+    const title = editForm.title.trim();
+    const minimumAction = editForm.minimumAction.trim();
+
+    if (!title || !minimumAction) {
+      setEditMessage({
+        type: "error",
+        text: "請至少填寫習慣名稱與最低版本。",
+      });
+      return;
+    }
+
+    const updatedHabit = updateLocalHabit(habit.id, {
+      title,
+      category: editForm.category,
+      categoryLabel: editForm.categoryLabel,
+      minimumAction,
+      idealAction: editForm.idealAction.trim(),
+      identityStatement: editForm.identityStatement.trim(),
+    });
+
+    if (!updatedHabit) {
+      setEditMessage({
+        type: "error",
+        text: "請至少填寫習慣名稱與最低版本。",
+      });
+      return;
+    }
+
+    setLocalHabit(getLocalDetailHabit(updatedHabit, getLocalHabitLogs(habit.id)));
+    setEditForm(getEditFormFromLocalHabit(updatedHabit));
+    setEditMessage({
+      type: "success",
+      text: "習慣設定已更新。",
+    });
+  }
+
   return (
     <>
       <PageShell>
@@ -391,6 +509,111 @@ export function HabitDetailClient({ habitId }: HabitDetailClientProps) {
                 className="mt-4 rounded-3xl bg-[#F8F5EF] px-4 py-3 text-base leading-7 text-[#53645A]"
               >
                 {reminderMessage}
+              </p>
+            ) : null}
+          </SoftCard>
+        ) : null}
+
+        {habit.isLocal ? (
+          <SoftCard className="p-5 shadow-[0_18px_55px_rgba(47,62,53,0.1)]">
+            <h2 className="text-xl font-semibold">編輯習慣</h2>
+            <div className="mt-5 grid gap-4">
+              <label className="flex flex-col gap-2">
+                <span className="text-sm font-semibold text-[#7A8B80]">
+                  習慣名稱
+                </span>
+                <input
+                  className="min-h-12 rounded-3xl border border-[#E9E2D7] bg-[#F8F5EF] px-4 text-base outline-none transition focus:border-[#8FB996] focus:bg-white"
+                  onChange={(event) =>
+                    handleEditFieldChange("title", event.target.value)
+                  }
+                  type="text"
+                  value={editForm.title}
+                />
+              </label>
+
+              <label className="flex flex-col gap-2">
+                <span className="text-sm font-semibold text-[#7A8B80]">
+                  分類
+                </span>
+                <select
+                  className="min-h-12 rounded-3xl border border-[#E9E2D7] bg-[#F8F5EF] px-4 text-base outline-none transition focus:border-[#8FB996] focus:bg-white"
+                  onChange={(event) => handleCategoryChange(event.target.value)}
+                  value={editForm.category}
+                >
+                  {habitCategoryOptions.map((option) => (
+                    <option key={option.category} value={option.category}>
+                      {option.categoryLabel}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-2">
+                <span className="text-sm font-semibold text-[#7A8B80]">
+                  最低版本
+                </span>
+                <input
+                  className="min-h-12 rounded-3xl border border-[#E9E2D7] bg-[#F8F5EF] px-4 text-base outline-none transition focus:border-[#8FB996] focus:bg-white"
+                  onChange={(event) =>
+                    handleEditFieldChange("minimumAction", event.target.value)
+                  }
+                  type="text"
+                  value={editForm.minimumAction}
+                />
+              </label>
+
+              <label className="flex flex-col gap-2">
+                <span className="text-sm font-semibold text-[#7A8B80]">
+                  理想版本
+                </span>
+                <input
+                  className="min-h-12 rounded-3xl border border-[#E9E2D7] bg-[#F8F5EF] px-4 text-base outline-none transition focus:border-[#8FB996] focus:bg-white"
+                  onChange={(event) =>
+                    handleEditFieldChange("idealAction", event.target.value)
+                  }
+                  type="text"
+                  value={editForm.idealAction}
+                />
+              </label>
+
+              <label className="flex flex-col gap-2">
+                <span className="text-sm font-semibold text-[#7A8B80]">
+                  身份句
+                </span>
+                <input
+                  className="min-h-12 rounded-3xl border border-[#E9E2D7] bg-[#F8F5EF] px-4 text-base outline-none transition focus:border-[#8FB996] focus:bg-white"
+                  onChange={(event) =>
+                    handleEditFieldChange(
+                      "identityStatement",
+                      event.target.value,
+                    )
+                  }
+                  type="text"
+                  value={editForm.identityStatement}
+                />
+              </label>
+            </div>
+
+            <button
+              className="mt-5 min-h-12 w-full rounded-full bg-[#8FB996] px-5 text-base font-semibold text-white shadow-[0_10px_24px_rgba(143,185,150,0.28)] transition hover:bg-[#82AD8A]"
+              onClick={handleSaveHabitSettings}
+              type="button"
+            >
+              儲存習慣設定
+            </button>
+
+            {editMessage ? (
+              <p
+                aria-live="polite"
+                className={[
+                  "mt-4 rounded-3xl px-4 py-3 text-base leading-7",
+                  editMessage.type === "success"
+                    ? "bg-[#EEF4EC] text-[#53645A]"
+                    : "bg-[#FFF8F0] text-[#8A5D3B]",
+                ].join(" ")}
+              >
+                {editMessage.text}
               </p>
             ) : null}
           </SoftCard>

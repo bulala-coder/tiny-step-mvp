@@ -125,6 +125,18 @@ Schema 檔案位置：`supabase/schema.sql`
 
 目前尚未啟用 browser notification、push notification 或 service worker；提醒時間只是 UI 顯示，避免在 local-first prototype 階段過早處理通知權限與離線推播。
 
+## 本地習慣編輯
+
+本地建立的習慣可以在詳情頁編輯基本設定：
+
+- 習慣名稱
+- 分類
+- 最低版本
+- 理想版本
+- 身份句
+
+編輯結果會儲存在瀏覽器 `localStorage`，回到 `/habits`、`/growth` 或匯出本地備份時都會使用更新後資料。內建 demo habits 仍是靜態展示，不可編輯。
+
 ## 下一步開發計畫
 
 1. 整理 UI component

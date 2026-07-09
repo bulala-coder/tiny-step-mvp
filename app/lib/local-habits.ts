@@ -283,9 +283,22 @@ export function updateLocalHabit(
     return null;
   }
 
+  const nextTitle =
+    updates.title === undefined ? habitToUpdate.title : updates.title.trim();
+  const nextMinimumAction =
+    updates.minimumAction === undefined
+      ? habitToUpdate.minimumAction
+      : updates.minimumAction.trim();
+
+  if (!nextTitle || !nextMinimumAction) {
+    return null;
+  }
+
   const updatedHabit: LocalHabit = {
     ...habitToUpdate,
     ...updates,
+    title: nextTitle,
+    minimumAction: nextMinimumAction,
     id: habitToUpdate.id,
     createdAt: habitToUpdate.createdAt,
     updatedAt: new Date().toISOString(),
