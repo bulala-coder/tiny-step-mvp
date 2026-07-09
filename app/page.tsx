@@ -278,6 +278,13 @@ export default function Home() {
               </div>
             </SoftCard>
 
+            <Link
+              className="flex min-h-12 items-center justify-center rounded-full bg-[#8FB996] px-5 text-base font-semibold text-white shadow-[0_10px_24px_rgba(143,185,150,0.34)] transition hover:bg-[#82AD8A]"
+              href="/habits/new"
+            >
+              ＋ 新增微習慣
+            </Link>
+
             <section aria-label="今日任務列表" className="grid gap-4">
               {localHabits.map((habit) => {
                 const todayLog = todayLogsByHabitId.get(habit.id);
@@ -425,6 +432,13 @@ export default function Home() {
                 </button>
               ) : null}
             </SoftCard>
+
+            <Link
+              className="flex min-h-12 items-center justify-center rounded-full bg-[#8FB996] px-5 text-base font-semibold text-white shadow-[0_10px_24px_rgba(143,185,150,0.34)] transition hover:bg-[#82AD8A]"
+              href="/habits/new"
+            >
+              建立新的微習慣
+            </Link>
 
             <section aria-label="成長統計" className="grid grid-cols-3 gap-3">
               {currentStats.map((stat) => (

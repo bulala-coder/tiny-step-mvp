@@ -254,6 +254,20 @@ export default function NewHabitPage() {
             <p className="mt-3 rounded-3xl bg-[#F8F5EF] px-5 py-4 text-base leading-7 text-[#53645A]">
               身份句：{createdHabit?.identityStatement || "尚未填寫"}
             </p>
+            <div className="mt-5 flex flex-col gap-3">
+              <Link
+                className="flex min-h-12 items-center justify-center rounded-full bg-[#8FB996] px-5 text-base font-semibold text-white shadow-[0_10px_24px_rgba(143,185,150,0.28)] transition hover:bg-[#82AD8A]"
+                href="/"
+              >
+                回首頁
+              </Link>
+              <Link
+                className="flex min-h-12 items-center justify-center rounded-full bg-[#EEF4EC] px-5 text-base font-semibold text-[#2F3E35] transition hover:bg-[#E4EFE2]"
+                href="/habits"
+              >
+                查看所有習慣
+              </Link>
+            </div>
           </SoftCard>
         ) : null}
 
