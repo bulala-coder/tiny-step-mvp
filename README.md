@@ -23,6 +23,7 @@
 - `/habits/[habitId]` 習慣詳情
 - `/coach` AI 教練 prototype
 - `/growth` 成長頁
+- `/weekly` 本週回顧
 
 ## 技術堆疊
 
@@ -147,6 +148,18 @@ Schema 檔案位置：`supabase/schema.sql`
 - 今日狀態仍儲存在 `localStorage`
 
 內建 demo habits 不會出現在首頁今日任務列表；沒有本地習慣時，首頁會保留原本 demo 畫面與 onboarding 入口。
+
+## 本週回顧 `/weekly`
+
+`/weekly` 會整理最近 7 天的本地紀錄：
+
+- 本週總記錄數
+- 完成數與休息數
+- 完成率
+- 最近 7 天日曆列
+- 習慣別回顧與溫和評語
+
+本週回顧只統計 `localStorage` 中的本地習慣與 logs，內建 demo habits 不會納入。
 
 ## 下一步開發計畫
 

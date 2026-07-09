@@ -365,6 +365,13 @@ export default function GrowthPage() {
             它們正在慢慢留下痕跡。
           </p>
         </section>
+
+        <Link
+          className="flex min-h-12 items-center justify-center rounded-full bg-[#EEF4EC] px-5 text-base font-semibold text-[#2F3E35] transition hover:bg-[#E4EFE2]"
+          href="/weekly"
+        >
+          查看本週回顧
+        </Link>
       </PageShell>
 
       <BottomNavigation activeItem="growth" />
