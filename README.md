@@ -59,7 +59,7 @@
 
 本地建立的習慣目前支援本地打卡紀錄，打卡資料同樣存在瀏覽器 `localStorage`。這仍然只是 prototype 暫存；之後接 Supabase 後會改成儲存在 `habit_logs` 資料表。
 
-首頁現在會優先顯示第一個 `localStorage` 本地習慣，並可以直接從首頁完成最低版本、理想版本或休息紀錄。這些首頁打卡紀錄同樣是 prototype 暫存，之後會改由 Supabase `habit_logs` 儲存。
+首頁現在會優先顯示 `localStorage` 中所有本地習慣的今日任務列表，並可以直接從首頁為每個習慣完成最低版本、理想版本或休息紀錄。這些首頁打卡紀錄同樣是 prototype 暫存，之後會改由 Supabase `habit_logs` 儲存。
 
 `/onboarding` 現在會把第一個建議習慣存到 `localStorage`，完成後回到首頁。現階段建議內容仍是固定 prototype，尚未接 AI 拆解。
 
@@ -136,6 +136,17 @@ Schema 檔案位置：`supabase/schema.sql`
 - 身份句
 
 編輯結果會儲存在瀏覽器 `localStorage`，回到 `/habits`、`/growth` 或匯出本地備份時都會使用更新後資料。內建 demo habits 仍是靜態展示，不可編輯。
+
+## 首頁今日任務列表
+
+當瀏覽器中已有本地習慣時，首頁會顯示所有本地習慣的今日任務列表：
+
+- 每個本地習慣都會顯示最低版本、今日提醒與今日狀態
+- 可以直接在首頁為每個習慣打卡
+- 同一天重複打卡會覆蓋該習慣今日狀態
+- 今日狀態仍儲存在 `localStorage`
+
+內建 demo habits 不會出現在首頁今日任務列表；沒有本地習慣時，首頁會保留原本 demo 畫面與 onboarding 入口。
 
 ## 下一步開發計畫
 
